@@ -10,11 +10,7 @@ const jobPostSchema = new mongoose.Schema({
   description: {
     type: String
   },
-  requirements: [
-    {
-      type: String
-    }
-  ],
+  requirements: [String],
   location: {
     type: String
   },
@@ -36,11 +32,7 @@ const jobPostSchema = new mongoose.Schema({
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User"
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now
   }
-});
+}, { timestamps: true });
 
 module.exports = mongoose.model("JobPost", jobPostSchema);
