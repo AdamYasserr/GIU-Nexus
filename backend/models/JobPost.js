@@ -10,7 +10,9 @@ const jobPostSchema = new mongoose.Schema({
   description: {
     type: String
   },
-  requirements: [String],
+ requirements: {
+  type: [String]
+},
   location: {
     type: String
   },
