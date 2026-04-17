@@ -1,0 +1,24 @@
+{
+  "name": "software-engineering-project-giu-nexus-",
+  "version": "1.0.0",
+  "description": "AI-powered career platform connecting students and recruiters, featuring smart job classification, skill extraction, and personalized recommendations. Built with MERN stack.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdamYasserr/Software-Engineering-Project-GIU-nexus-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AdamYasserr/Software-Engineering-Project-GIU-nexus-/issues"
+  },
+  "homepage": "https://github.com/AdamYasserr/Software-Engineering-Project-GIU-nexus-#readme",
+  "dependencies": {
+    "mongoose": "^9.4.1"
+  }
+}
