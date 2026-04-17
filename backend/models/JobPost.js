@@ -34,7 +34,7 @@ const jobPostSchema = new mongoose.Schema(
     type: {
       type: String,
       enum: ["full-time", "part-time", "internship"], 
-      default: "internship"
+      default: "null"
     },
 
     salary: {
