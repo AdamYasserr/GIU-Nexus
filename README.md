@@ -114,25 +114,6 @@ giu-nexus/
 
 ---
 
-## Setup Instructions
-
-1. Clone the repository
-2. Install dependencies:
-
-   ```
-   npm install
-   ```
-3. (Optional for later milestones) create `.env` file:
-
-   ```
-   MONGO_URI=your_connection_string
-   PORT=5000
-   ```
-
----
-
-## Git Workflow
-
 * Each team member works on a separate feature branch
 * Changes are submitted via Pull Requests
 * At least one teammate reviews each PR before merging
