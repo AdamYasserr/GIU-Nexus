@@ -2,17 +2,37 @@
 
 ## Overview
 
-GIU Nexus is a full-stack web application designed to connect university students with internship and job opportunities while helping recruiters efficiently discover suitable candidates. The platform integrates AI-powered features such as automatic job classification, skill extraction, and personalized job recommendations.
+GIU Nexus is a full-stack, AI-powered career platform designed to bridge the gap between university students and recruiters. The system enables students to discover relevant internship and job opportunities while allowing recruiters to efficiently identify and manage qualified candidates.
 
-This repository contains the **Milestone 1 implementation**, focusing on repository setup, Git collaboration workflow, and database schema design using Mongoose.
+The platform extends beyond a traditional job board by integrating intelligent features such as automatic job classification, skill extraction, and personalized recommendations. The backend is designed with scalability, modularity, and security in mind, following a structured architecture suitable for real-world deployment.
 
 ---
 
-## Objectives
+## Key Features
 
-* Design and implement core database schemas using Mongoose
-* Practice collaborative development using Git and GitHub
-* Establish a clean and scalable project structure
+### User Management
+
+* User registration and authentication (JWT-based)
+* Role-based access (student, recruiter, admin)
+* Profile management and skill tracking
+
+### Job Management
+
+* Create, update, and manage job postings
+* Categorization and filtering of jobs
+* Recruiter-specific job management
+
+### Applications System
+
+* Students can apply to jobs
+* Recruiters can review and manage applications
+* Application status tracking (pending, shortlisted, rejected)
+
+### AI-Powered Features
+
+* Automatic job classification
+* Skill extraction from user input
+* Personalized job recommendations
 
 ---
 
@@ -33,32 +53,76 @@ This repository contains the **Milestone 1 implementation**, focusing on reposit
 
 ---
 
-## Implemented Schemas
+## Backend Architecture
+
+The backend follows a modular and scalable structure, separating concerns into models, controllers, routes, middleware, and services.
+
+```id="q2kx7c"
+server/
+├── config/
+│   └── db.js
+│
+├── models/
+│   ├── User.js
+│   ├── JobPost.js
+│   └── Application.js
+│
+├── controllers/
+│   ├── authController.js
+│   ├── userController.js
+│   ├── jobController.js
+│   ├── applicationController.js
+│   └── profileController.js
+│
+├── routes/
+│   ├── authRoutes.js
+│   ├── userRoutes.js
+│   ├── jobRoutes.js
+│   ├── applicationRoutes.js
+│   └── profileRoutes.js
+│
+├── middleware/
+│   ├── auth.js
+│   └── errorHandler.js
+│
+├── services/
+│   ├── hfService.js
+│   └── emailService.js
+│
+├── server.js
+├── .env
+├── .env.example
+└── .gitignore
+```
+
+---
+
+## Database Design
 
 ### User Schema
 
 * name, email, password
 * profilePicture (optional)
 * bio
-* skills (array of strings)
-* role (jobSeeker, recruiter, admin)
+* skills (array)
+* role (student, recruiter, admin)
 * status (pending, approved, rejected)
-* createdAt
+* timestamps
 
 ---
 
 ### JobPost Schema
 
 * title, company, description
-* requirements (array of strings)
+* requirements (array)
 * location
 * type (full-time, part-time, internship)
 * salary (optional)
-* category (AI-assigned)
+* category (AI-generated)
 * totalSlots
 * status (open, closed)
 * createdBy (User reference)
-* createdAt
+* timestamps
 
 ---
 
@@ -74,49 +138,66 @@ This repository contains the **Milestone 1 implementation**, focusing on reposit
 
 ## Relationships
 
-* A User can apply to multiple JobPosts
-* A JobPost is created by a User (recruiter)
-* An Application connects a User with a JobPost
+* A User can apply to multiple jobs
+* A JobPost is created by a recruiter
+* An Application links a user to a job
+
+---
+
+## Authentication & Security
+
+The system uses JWT (JSON Web Tokens) for authentication.
+
+### Endpoints
+
+* POST /api/auth/register
+* POST /api/auth/login
+
+### Protected Routes
+
+Routes are secured using middleware:
+
+```id="t9a1wc"
+protect
+```
+
+Clients must include:
+
+```id="9v1u6p"
+Authorization: Bearer <token>
+```
 
 ---
 
 ## Tech Stack
 
 * Node.js
+* Express.js
 * MongoDB
 * Mongoose
+* JWT (Authentication)
 * Git & GitHub
 
 ---
 
-## Project Structure
+## Development Workflow
 
-```
-giu-nexus/
-│
-├── backend/
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── JobPost.js
-│   │   └── Application.js
-│   │
-│   ├── config/
-│   │   └── db.js
-│   │
-│   ├── app.js
-│   └── server.js
-│
-├── .gitignore
-├── .env.example
-├── package.json
-├── README.md
-```
+* Each team member works on a dedicated feature or module
+* Changes are pushed via feature branches
+* Pull Requests are reviewed before merging
+* The main branch remains stable and production-ready
 
 ---
 
-* Each team member works on a separate feature branch
-* Changes are submitted via Pull Requests
-* At least one teammate reviews each PR before merging
-* All work is merged into the main branch
+## Project Status
+
+The backend currently includes:
+
+* Complete database schema design
+* Fully functional authentication system
+* Secure route protection middleware
+* Structured backend architecture ready for feature expansion
 
 ---
+
+GIU Nexus is designed as a scalable foundation for a full AI-powered career platform, with ongoing development focused on enhancing intelligence, usability, and real-world applicability.
