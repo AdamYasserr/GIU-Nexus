@@ -6,4 +6,6 @@ const { register, login } = require("../controllers/authController");
 router.post("/register", register);
 router.post("/login", login);
 
+console.log("AUTH ROUTES LOADED");
+
 module.exports = router;
