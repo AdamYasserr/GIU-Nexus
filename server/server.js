@@ -42,3 +42,9 @@ app.get("/api/protected", protect, (req, res) => {
     user: req.user,
   });
 });
+const errorHandler = require("./middleware/errorHandler");
+
+app.use(errorHandler);
+const applicationRoutes = require("./routes/applicationRoutes");
+
+app.use("/api/v1/applications", applicationRoutes);
