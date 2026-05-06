@@ -27,6 +27,19 @@ const userSchema = new mongoose.Schema(
       enum: ["pending", "approved", "rejected"],
       default: "pending",
     },
+    bio: {
+  type: String,
+  default: "",
+},
+
+    skills: {
+      type: [String],
+      default: [],
+},
+    profilePicture: {
+      type: String,
+      default: "",
+},
   },
   { timestamps: true }
 );

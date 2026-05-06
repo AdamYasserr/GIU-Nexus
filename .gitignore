@@ -34,3 +34,7 @@ coverage/
 *.tgz
 .cache
 .parcel-cache
+
+venv/
+node_modules/
+.env
