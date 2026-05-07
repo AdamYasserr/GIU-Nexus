@@ -1,12 +1,69 @@
 const JobPost = require('../models/JobPost');
+const fetch = require('node-fetch');
+const axios = require('axios').create(); 
 
 // ─────────────────────────────────────────────
 // Helper: send a consistent error response
 // ─────────────────────────────────────────────
 const sendError = (res, statusCode, message) => {
-  return res.status(statusCode).json({ success: false, message });
+  return res.status(statusCode).json({
+    success: false,
+    message,
+  });
 };
 
+// ─────────────────────────────────────────────
+// Helper: call Hugging Face with retry logic
+// ─────────────────────────────────────────────
+const classifyJobCategory = async (description, retries = 3) => {
+  const candidateLabels = ['Frontend', 'Backend', 'AI/ML', 'DevOps', 'Data Engineering', 'Other'];
+
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const response = await axios.create().post(
+        'https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli',
+        {
+          inputs: description,
+          parameters: { candidate_labels: candidateLabels },
+          options: { wait_for_model: true },
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${process.env.HF_INFERENCE_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+          timeout: 30000,
+        }
+      );
+
+      const result = response.data;
+      console.log('HF RESULT:', result);
+
+      // New response format: array of {label, score}
+      if (Array.isArray(result) && result.length > 0) {
+        return result[0].label;
+      }
+
+      // Old response format: {labels[], scores[]}
+      if (result.labels && result.labels.length > 0) {
+        return result.labels[0];
+      }
+
+      return 'Other';
+
+    } catch (err) {
+      const msg = err.response?.data || err.message;
+      console.error(`HF attempt ${attempt} failed:`, msg);
+
+      if (attempt < retries) {
+        console.log(`Retrying in 5s...`);
+        await new Promise(r => setTimeout(r, 5000));
+      }
+    }
+  }
+
+  return 'Other';
+};
 // ─────────────────────────────────────────────
 // @desc    Get all open jobs (public)
 // @route   GET /api/jobs
@@ -25,12 +82,12 @@ exports.getJobs = async (req, res) => {
       order = 'desc',
     } = req.query;
 
-    // Always show only open jobs publicly
     const filter = { status: 'open' };
 
     if (category) filter.category = category;
     if (location) filter.location = { $regex: location, $options: 'i' };
     if (type) filter.type = type;
+
     if (search) {
       filter.$or = [
         { title: { $regex: search, $options: 'i' } },
@@ -63,6 +120,7 @@ exports.getJobs = async (req, res) => {
       currentPage: pageNum,
       data: jobs,
     });
+
   } catch (err) {
     console.error('getJobs error:', err);
     sendError(res, 500, 'Server error while fetching jobs');
@@ -84,7 +142,11 @@ exports.getJobById = async (req, res) => {
       return sendError(res, 404, 'Job not found');
     }
 
-    res.status(200).json({ success: true, data: job });
+    res.status(200).json({
+      success: true,
+      data: job,
+    });
+
   } catch (err) {
     if (err.name === 'CastError') {
       return sendError(res, 400, 'Invalid job ID format');
@@ -98,27 +160,22 @@ exports.getJobById = async (req, res) => {
 // @desc    Create a new job
 // @route   POST /api/jobs
 // @access  Private (recruiter + approved only)
-//
-// NOTE: Adam will plug AI classification into this
-//       function to auto-fill job.category.
 // ─────────────────────────────────────────────
 exports.createJob = async (req, res) => {
   try {
-    // ── Enforcement: must be a recruiter ────────────────────────
+    // ── Enforcement: must be recruiter ──────────────────────────
     if (req.user.role !== 'recruiter') {
       return sendError(res, 403, 'Only recruiters can post jobs');
     }
 
-    // ── Enforcement: recruiter must be approved by admin ────────
-    if (req.user.status !== "approved") {
-        return sendError(
+    // ── Enforcement: recruiter must be approved ─────────────────
+    if (req.user.status !== 'approved') {
+      return sendError(
         res,
         403,
-      "Your recruiter account is pending approval. You cannot post jobs yet."
-  );
+        'Your recruiter account is pending approval. You cannot post jobs yet.'
+      );
     }
-
-    // ────────────────────────────────────────────────────────────
 
     const {
       title,
@@ -132,7 +189,7 @@ exports.createJob = async (req, res) => {
       status,
     } = req.body;
 
-    // Basic validation
+    // ── Basic Validation ────────────────────────────────────────
     if (!title || !company || !description || !location || !totalSlots) {
       return sendError(
         res,
@@ -141,12 +198,18 @@ exports.createJob = async (req, res) => {
       );
     }
 
-    // ── AI Category Classification (Adam's integration point) ────
-    // Adam will replace this with actual AI call:
-    //   const category = await classifyJobCategory(title, description);
-    let category = req.body.category || 'Other';
-    // ────────────────────────────────────────────────────────────
+    // ── AI Job Category Classification ──────────────────────────
+    let category = 'Other';
 
+    try {
+      category = await classifyJobCategory(description);
+    } catch (err) {
+      // Non-fatal — gracefully fall back to 'Other'
+      console.error('Job classification failed:', err.message);
+      category = 'Other';
+    }
+
+    // ── Create Job ──────────────────────────────────────────────
     const job = await JobPost.create({
       title,
       company,
@@ -163,7 +226,11 @@ exports.createJob = async (req, res) => {
 
     await job.populate('createdBy', 'name email');
 
-    res.status(201).json({ success: true, data: job });
+    res.status(201).json({
+      success: true,
+      data: job,
+    });
+
   } catch (err) {
     if (err.name === 'ValidationError') {
       const messages = Object.values(err.errors).map((e) => e.message);
@@ -187,7 +254,7 @@ exports.updateJob = async (req, res) => {
       return sendError(res, 404, 'Job not found');
     }
 
-    // ── Enforcement: only the recruiter who created this job ─────
+    // ── Enforcement: only owner recruiter can update ────────────
     if (job.createdBy.toString() !== req.user.id.toString()) {
       return sendError(
         res,
@@ -195,9 +262,8 @@ exports.updateJob = async (req, res) => {
         'You are not authorized to update this job. Only the job owner can make changes.'
       );
     }
-    // ────────────────────────────────────────────────────────────
 
-    // Whitelist updatable fields — createdBy is never updatable
+    // ── Whitelist updatable fields ──────────────────────────────
     const allowedUpdates = [
       'title',
       'company',
@@ -220,7 +286,11 @@ exports.updateJob = async (req, res) => {
     const updatedJob = await job.save();
     await updatedJob.populate('createdBy', 'name email');
 
-    res.status(200).json({ success: true, data: updatedJob });
+    res.status(200).json({
+      success: true,
+      data: updatedJob,
+    });
+
   } catch (err) {
     if (err.name === 'CastError') {
       return sendError(res, 400, 'Invalid job ID format');
@@ -233,21 +303,26 @@ exports.updateJob = async (req, res) => {
     sendError(res, 500, 'Server error while updating job');
   }
 };
+
+// ─────────────────────────────────────────────
+// @desc    Get recommended jobs
+// @route   GET /api/jobs/recommended
+// @access  Private (student)
+// ─────────────────────────────────────────────
 exports.getRecommendedJobs = async (req, res, next) => {
   try {
     const user = req.user;
-
     const userSkills = user.skills;
 
     if (!userSkills || userSkills.length === 0) {
       return res.status(400).json({
         success: false,
-        message: "No skills found for user",
+        message: 'No skills found for user',
       });
     }
 
     const jobs = await JobPost.find({
-      status: "open",
+      status: 'open',
       requirements: { $in: userSkills },
     });
 
