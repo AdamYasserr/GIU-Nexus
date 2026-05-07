@@ -11,22 +11,36 @@ exports.protect = async (req, res, next) => {
     try {
       token = req.headers.authorization.split(" ")[1];
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET
+      );
 
-      req.user = await User.findById(decoded.id).select("-password");
+      req.user = await User.findById(decoded.id)
+        .select("-password");
 
       next();
+
     } catch (error) {
-      return res.status(401).json({ message: "Not authorized" });
+      return res.status(401).json({
+        success: false,
+        message: "Not authorized",
+      });
     }
   }
 
   if (!token) {
-    return res.status(401).json({ message: "No token provided" });
+    return res.status(401).json({
+      success: false,
+      message: "No token provided",
+    });
   }
 };
+
 exports.authorize = (...roles) => {
   return (req, res, next) => {
+
+    // Ensure authenticated user exists
     if (!req.user) {
       return res.status(401).json({
         success: false,
@@ -34,6 +48,7 @@ exports.authorize = (...roles) => {
       });
     }
 
+    // Role authorization
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
