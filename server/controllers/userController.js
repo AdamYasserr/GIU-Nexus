@@ -1,44 +1,74 @@
-const User = require('../models/User');
+const User = require("../models/User");
 
-exports.updateUserStatus = async (req, res, next) => {
+// GET /api/v1/users
+exports.getUsers = async (req, res, next) => {
   try {
-    // 1. Get data from request
-    const userId = req.params.id;
-    const { status } = req.body;
+    const { role, status, page = 1, limit = 20 } = req.query;
 
-    // 2. Validate status
-    const allowedStatuses = ["pending", "approved", "rejected"];
-    if (!allowedStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid status value"
-      });
-    }
+    const filter = {};
+    if (role) filter.role = role;
+    if (status) filter.status = status;
 
-    // 3. Find user
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found"
-      });
-    }
+    const skip = (page - 1) * limit;
 
-    // 4. Update status
-    user.status = status;
+    const total = await User.countDocuments(filter);
 
-    // 5. Save
-    await user.save();
+    const users = await User.find(filter)
+      .select("-password")
+      .skip(skip)
+      .limit(Number(limit));
 
-    // 6. Return response
     res.status(200).json({
       success: true,
-      user
+      total,
+      page: Number(page),
+      users,
     });
-
   } catch (err) {
     next(err);
   }
 };
 
+// GET user by ID
+exports.getUserById = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id).select("-password");
 
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      user,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// DELETE user
+exports.deleteUser = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    await user.deleteOne();
+
+    res.status(200).json({
+      success: true,
+      message: "User deleted",
+    });
+  } catch (err) {
+    next(err);
+  }
+};
