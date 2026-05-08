@@ -61,7 +61,6 @@ exports.authorize = (...roles) => {
     next();
   };
 };
-};
 
 exports.authorize = (...roles) => {
   return (req, res, next) => {
