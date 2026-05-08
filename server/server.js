@@ -25,8 +25,6 @@ const userRoutes = require("./routes/userRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const jobRoutes = require("./routes/jobRoutes");
-const applicationRoutes = require("./routes/applicationRoutes");
-const jobRoutes = require("./routes/jobRoutes");
 
 // Route registration
 app.use("/api/auth", authRoutes);
@@ -35,7 +33,6 @@ app.use("/api/v1/applications", applicationRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/jobs", jobRoutes);
-app.use("/api/applications", applicationRoutes);
 
 // Test route
 app.get("/", (req, res) => {
