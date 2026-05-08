@@ -1,43 +1,33 @@
-const User = require('../models/User');
+const JobPost = require('../models/JobPost');
 
-exports.saveJob = async (req, res) => {
+exports.getRecommendedJobs = async (req, res, next) => {
   try {
-    const job = await JobPost.findById(req.params.id);
-    if (!job) return sendError(res, 404, 'Job not found');
-    if (job.status !== 'open') return sendError(res, 400, 'Cannot save a closed job');
+    // 1. Get logged-in user
+    const user = req.user;
 
-    const user = await User.findById(req.user._id);
-    const alreadySaved = user.savedJobs.some(id => id.toString() === job._id.toString());
+    // 2. Get user skills
+    const userSkills = user.skills;
 
-    if (alreadySaved) {
-      user.savedJobs = user.savedJobs.filter(id => id.toString() !== job._id.toString());
-      await user.save();
-      return res.status(200).json({ success: true, message: 'Job removed from saved', saved: false });
+    if (!userSkills || userSkills.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No skills found for user"
+      });
     }
 
-    user.savedJobs.push(job._id);
-    await user.save();
-    return res.status(200).json({ success: true, message: 'Job saved', saved: true });
-  } catch (err) {
-    console.error('saveJob error:', err);
-    sendError(res, 500, 'Server error while saving job');
-  }
-};
-
-// ─────────────────────────────────────────────
-// @desc    Get all saved jobs
-// @route   GET /api/v1/jobs/saved
-// @access  Private (jobSeeker only)
-// ─────────────────────────────────────────────
-exports.getSavedJobs = async (req, res) => {
-  try {
-    const user = await User.findById(req.user._id).populate({
-      path: 'savedJobs',
-      select: '_id title company location type status createdAt',
+    // 3. Find matching jobs
+    const jobs = await JobPost.find({
+      status: "open",
+      requirements: { $in: userSkills }
     });
-    return res.status(200).json({ success: true, jobs: user.savedJobs });
+
+    // 4. Return jobs
+    res.status(200).json({
+      success: true,
+      jobs
+    });
+
   } catch (err) {
-    console.error('getSavedJobs error:', err);
-    sendError(res, 500, 'Server error while fetching saved jobs');
+    next(err);
   }
 };
