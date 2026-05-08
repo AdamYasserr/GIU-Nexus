@@ -1,14 +1,70 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
 
-const { saveJob, getSavedJobs, getMyJobs } = require("../controllers/jobController");
-const { protect, authorize } = require("../middleware/auth");
+const {
+  getJobs,
+  getJobById,
+  createJob,
+  updateJob,
+  getRecommendedJobs,
+  saveJob,
+  getSavedJobs,
+  getMyJobs,
+} = require('../controllers/jobController');
 
-// GET /api/v1/jobs/saved  – all saved jobs for the logged-in job seeker
-router.get("/saved", protect, authorize("jobSeeker"), getSavedJobs);
-router.get("/my", protect, getMyJobs);
+// ── Auth middleware ─────────────────────────────────────────────
+const { protect, authorize } = require('../middleware/auth');
 
-// POST /api/v1/jobs/:id/save  – toggle save / unsave a job
-router.post("/:id/save", protect, authorize("jobSeeker"), saveJob);
+// ── Public Routes ───────────────────────────────────────────────
+router.get('/', getJobs);
+
+// ── Recommended Jobs (student only) ────────────────────────────
+router.get(
+  '/recommended',
+  protect,
+  authorize('student'),
+  getRecommendedJobs
+);
+
+// ── Saved Jobs Routes (student only) ───────────────────────────
+router.get(
+  '/saved',
+  protect,
+  authorize('student'),
+  getSavedJobs
+);
+
+router.post(
+  '/:id/save',
+  protect,
+  authorize('student'),
+  saveJob
+);
+
+// ── Personal Recruiter Jobs ────────────────────────────────────
+router.get(
+  '/my',
+  protect,
+  authorize('recruiter'),
+  getMyJobs
+);
+
+// ── Public Single Job ───────────────────────────────────────────
+router.get('/:id', getJobById);
+
+// ── Recruiter Routes ────────────────────────────────────────────
+router.post(
+  '/',
+  protect,
+  authorize('recruiter'),
+  createJob
+);
+
+router.put(
+  '/:id',
+  protect,
+  authorize('recruiter'),
+  updateJob
+);
 
 module.exports = router;

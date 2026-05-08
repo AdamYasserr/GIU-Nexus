@@ -17,17 +17,46 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 6,
     },
+    resetPasswordToken: String,
+resetPasswordExpire: Date,
     role: {
       type: String,
       enum: ["student", "recruiter", "admin"],
       default: "student",
     },
+     status: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "pending",
+    },
+    bio: {
+  type: String,
+  default: "",
+},
+
+    skills: {
+      type: [String],
+      default: [],
+},
+    profilePicture: {
+      type: String,
+      default: "",
+},
+savedJobs: [
+  {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'JobPost',
+    default: [],
   },
+],
+  },
+  
   { timestamps: true }
 );
 
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
 
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
