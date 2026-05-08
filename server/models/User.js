@@ -17,6 +17,8 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 6,
     },
+    resetPasswordToken: String,
+resetPasswordExpire: Date,
     role: {
       type: String,
       enum: ["student", "recruiter", "admin"],
