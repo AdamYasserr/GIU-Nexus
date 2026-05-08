@@ -25,3 +25,24 @@ exports.getAllApplications = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.getMyApplications = async (req, res, next) => {
+  try {
+    const applications = await Application.find({ applicant: req.user._id })
+      .populate({
+        path: "job",
+        populate: {
+          path: "createdBy",
+          select: "name email",
+        },
+      })
+      .populate("applicant", "name email");
+
+    res.status(200).json({
+      success: true,
+      applications,
+    });
+  } catch (err) {
+    next(err);
+  }
+};

@@ -17,7 +17,7 @@ router.get("/:id", protect, authorize("admin"), getUserById);
 
 router.delete("/:id", protect, authorize("admin"), deleteUser);
 
-// Update user status
+// Update recruiter/user status
 router.patch(
   "/:id/status",
   protect,

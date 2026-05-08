@@ -41,7 +41,7 @@ The platform extends beyond a traditional job board by integrating intelligent f
 | Name              | ID       | Tutorial |
 | ----------------- | -------- | -------- |
 | Adam Yasser       | 16001052 | T4       |
-| Omayr Elkady      | 16002756 | T4       |
+| Omayr Elkady      | 16002756 | T9       |
 | Masa Bassem       | 16007640 | T4       |
 | Gizelle Mohamed   | 16002790 | T4       |
 | Hania Baher       | 16007635 | T4       |
