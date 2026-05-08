@@ -6,23 +6,44 @@ const {
   getJobById,
   createJob,
   updateJob,
+  getRecommendedJobs,
 } = require('../controllers/jobController');
 
-// ── Auth middleware from Sosa & Snaky ────────────────────────────
+// ── Auth middleware ─────────────────────────────────────────────
 const { protect, authorize } = require('../middleware/auth');
 
-// ── Public Routes ────────────────────────────────────────────────
-router.get('/', getJobs);           // GET  /api/jobs
-router.get('/:id', getJobById);     // GET  /api/jobs/:id
+// ── Public Routes ───────────────────────────────────────────────
+router.get('/', getJobs);
 
-// ── Protected Routes (recruiter only) ───────────────────────────
-router.post('/', protect, authorize('recruiter'), createJob);       // POST /api/jobs
-router.put('/:id', protect, authorize('recruiter'), updateJob);     // PUT  /api/jobs/:id
+// ── Masa: Recommended Jobs (student only) ──────────────────────
+router.get(
+  '/recommended',
+  protect,
+  authorize('student'),
+  getRecommendedJobs
+);
 
-// ── Teammate route placeholders ──────────────────────────────────
-// Aql   → POST /api/jobs/:id/save      saveJob()
-//         GET  /api/jobs/saved         getSavedJobs()
-// Masa  → GET  /api/jobs/recommended   getRecommendedJobs()
-// Omayr → GET  /api/jobs/my            getMyJobs()
+// ── Public Single Job ───────────────────────────────────────────
+router.get('/:id', getJobById);
+
+// ── Recruiter Routes ────────────────────────────────────────────
+router.post(
+  '/',
+  protect,
+  authorize('recruiter'),
+  createJob
+);
+
+router.put(
+  '/:id',
+  protect,
+  authorize('recruiter'),
+  updateJob
+);
+
+// ── Future Teammate Routes ──────────────────────────────────────
+// Aql   → POST /api/jobs/:id/save
+//         GET  /api/jobs/saved
+// Omayr → GET  /api/jobs/my
 
 module.exports = router;

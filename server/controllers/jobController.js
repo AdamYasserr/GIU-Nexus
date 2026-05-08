@@ -321,14 +321,72 @@ exports.getRecommendedJobs = async (req, res, next) => {
       });
     }
 
-    const jobs = await JobPost.find({
-      status: 'open',
-      requirements: { $in: userSkills },
+    const studentText = userSkills.join(', ');
+
+    const jobs = await JobPost.find({ status: 'open' }).populate('createdBy', 'name email');
+
+    if (jobs.length === 0) {
+      return res.status(200).json({
+        success: true,
+        jobs: [],
+      });
+    }
+
+    const jobTexts = jobs.map((job) => {
+      const requirements = Array.isArray(job.requirements)
+        ? job.requirements.join(', ')
+        : '';
+      return `${job.title}. ${requirements}`;
     });
+
+    let embeddings;
+
+    try {
+      const response = await fetch(
+        'https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.HF_INFERENCE_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            inputs: {
+              source_sentence: studentText,
+              sentences: jobTexts,
+            },
+          }),
+        }
+      );
+
+      embeddings = await response.json();
+      console.log('HF EMBEDDINGS RESPONSE:', embeddings);
+
+      if (embeddings.error) {
+        throw new Error(embeddings.error);
+      }
+
+    } catch (err) {
+      console.error('HF embeddings failed:', err.message);
+
+      return res.status(200).json({
+        success: true,
+        fallback: true,
+        jobs,
+      });
+    }
+
+    const scoredJobs = jobs.map((job, index) => ({
+      ...job.toObject(),
+      score: Number(embeddings[index].toFixed(4)),
+    }));
+
+    scoredJobs.sort((a, b) => b.score - a.score);
 
     res.status(200).json({
       success: true,
-      jobs,
+      count: scoredJobs.length,
+      jobs: scoredJobs,
     });
 
   } catch (err) {
