@@ -40,7 +40,7 @@ The platform extends beyond a traditional job board by integrating intelligent f
 
 | Name              | ID       | Tutorial |
 | ----------------- | -------- | -------- |
-| Adam Yasser       | 16001052 | T4       |
+| Adam Yasser       | 16001052 | T5       |
 | Omayr Elkady      | 16002756 | T9       |
 | Masa Bassem       | 16007640 | T4       |
 | Gizelle Mohamed   | 16002790 | T4       |
@@ -48,7 +48,7 @@ The platform extends beyond a traditional job board by integrating intelligent f
 | Joumana Hozayen   | 16002190 | T4       |
 | Omar Ogaiz        | 16002864 | T9       |
 | Omar Hesham       | 16001772 | T15      |
-| Youssef Hisham    | 16003630 | T20      |
+| Youssef Hisham    | 16003630 | T17      |
 | Youssef Abdelatif | 16001394 | T20      |
 
 ---
@@ -197,6 +197,7 @@ The backend currently includes:
 * Fully functional authentication system
 * Secure route protection middleware
 * Structured backend architecture ready for feature expansion
+* Fully functional backend system
 
 ---
 
