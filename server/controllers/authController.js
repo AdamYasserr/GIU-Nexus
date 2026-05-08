@@ -133,7 +133,7 @@ exports.forgotPassword = async (req, res) => {
     await user.save();
 
     // Create reset URL
-    const resetUrl = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
+    const resetUrl = `${process.env.CLIENT_URL}/api/auth/reset-password/${resetToken}`;
 
     const message = `
 You requested a password reset.
@@ -166,7 +166,7 @@ This token expires in 10 minutes.
   }
 };
 
-//RESET PASSWORD
+// RESET PASSWORD
 exports.resetPassword = async (req, res) => {
   try {
 
@@ -182,6 +182,7 @@ exports.resetPassword = async (req, res) => {
       resetPasswordExpire: { $gt: Date.now() }
     });
 
+    // Invalid or expired token
     if (!user) {
       return res.status(400).json({
         success: false,
@@ -189,18 +190,19 @@ exports.resetPassword = async (req, res) => {
       });
     }
 
-    // Hash new password
-    const salt = await bcrypt.genSalt(10);
+    // Set new password
+    // IMPORTANT:
+    // password hashing is handled in User model pre-save middleware
+    user.password = req.body.password;
 
-    user.password = await bcrypt.hash(req.body.password, salt);
-
-    // Remove reset fields
+    // Clear reset fields
     user.resetPasswordToken = undefined;
     user.resetPasswordExpire = undefined;
 
+    // Save updated user
     await user.save();
 
-    // Create new JWT
+    // Generate fresh JWT
     const token = jwt.sign(
       {
         id: user._id,
@@ -214,6 +216,7 @@ exports.resetPassword = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Password reset successful",
       token,
       user
     });
@@ -227,4 +230,3 @@ exports.resetPassword = async (req, res) => {
     });
   }
 };
-
