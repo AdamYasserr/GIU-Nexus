@@ -42,7 +42,15 @@ resetPasswordExpire: Date,
       type: String,
       default: "",
 },
+savedJobs: [
+  {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'JobPost',
+    default: [],
   },
+],
+  },
+  
   { timestamps: true }
 );
 
