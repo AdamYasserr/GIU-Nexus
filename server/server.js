@@ -1,9 +1,11 @@
 const express = require("express");
 const dotenv = require("dotenv");
+const cors = require("cors");
+
 const connectDB = require("./config/db");
 
 // Load environment variables
-dotenv.config({ path: "./server/.env" });
+dotenv.config();
 
 // Connect to MongoDB
 connectDB();
@@ -11,6 +13,8 @@ connectDB();
 const app = express();
 
 // Middleware
+app.use(cors());
+
 app.use(express.json());
 
 // Request logger
@@ -25,6 +29,7 @@ const userRoutes = require("./routes/userRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 const jobRoutes = require("./routes/jobRoutes");
+const statsRoutes = require("./routes/statsRoutes");
 
 // Route registration
 app.use("/api/auth", authRoutes);
@@ -33,6 +38,7 @@ app.use("/api/v1/applications", applicationRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/jobs", jobRoutes);
+app.use("/api/stats", statsRoutes);
 
 // Test route
 app.get("/", (req, res) => {
@@ -51,7 +57,6 @@ app.get("/api/protected", protect, (req, res) => {
 
 // Error handling middleware
 const errorHandler = require("./middleware/errorHandler");
-
 app.use(errorHandler);
 
 // Start server
