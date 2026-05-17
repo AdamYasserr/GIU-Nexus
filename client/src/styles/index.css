@@ -4,6 +4,14 @@
 
 @layer base {
   body {
-    @apply bg-background text-textPrimary font-sans antialiased;
+    @apply text-textPrimary font-sans antialiased;
   }
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background-color: inherit;
 }
