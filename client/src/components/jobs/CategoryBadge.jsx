@@ -18,3 +18,8 @@ export default function CategoryBadge({ category }) {
     </span>
   );
 }
+function CategoryBadge({ category }) {
+   return <span>{category}</span>;
+}
+
+export default CategoryBadge;

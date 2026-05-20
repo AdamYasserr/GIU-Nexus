@@ -32,6 +32,9 @@ import AdminUsersPage from "./pages/AdminUsersPage";
 
 import NotFoundPage from "./pages/NotFoundPage";
 
+
+
+
 function App() {
   return (
     <Routes>
@@ -248,6 +251,15 @@ function App() {
 
     </Routes>
   );
+
+  <Route
+  path="/recruiter/jobs/create"
+  element={<CreateJobPage />}
+/>
+
+
+
 }
+
 
 export default App;
