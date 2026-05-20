@@ -1,8 +1,8 @@
 import { Routes, Route } from "react-router-dom";
-
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import MainLayout from "./layouts/MainLayout";
 import AuthLayout from "./layouts/AuthLayout";
-
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import PrivateRoute from "./components/PrivateRoute";
 import RoleRoute from "./components/RoleRoute";
 
@@ -82,6 +82,24 @@ function App() {
           </AuthLayout>
         }
       />
+
+      <Route
+        path="/forgot-password"
+        element={
+          <AuthLayout>
+            <ForgotPasswordPage />
+          </AuthLayout>
+       }
+/>
+
+    <Route
+      path="/reset-password/:token"
+      element={
+        <AuthLayout>
+          <ResetPasswordPage />
+        </AuthLayout>
+      }
+/>
 
       {/* STUDENT ROUTES */}
       <Route
