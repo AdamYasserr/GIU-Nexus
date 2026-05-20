@@ -64,7 +64,7 @@ const HomePage = () => {
               <Link to="/jobs" className="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all shadow-lg">
                 Browse Jobs
               </Link>
-              <Link to="/recommended-jobs" className={`w-full sm:w-auto px-8 py-3 font-semibold rounded-lg transition-all border ${isDarkMode ? 'bg-gray-700 border-gray-600 hover:bg-gray-600 text-white' : 'bg-white border-gray-300 hover:bg-gray-50 text-gray-900'}`}>
+              <Link to="/test-recommended" className={`w-full sm:w-auto px-8 py-3 font-semibold rounded-lg transition-all border ${isDarkMode ? 'bg-gray-700 border-gray-600 hover:bg-gray-600 text-white' : 'bg-white border-gray-300 hover:bg-gray-50 text-gray-900'}`}>
                 Recommended for You
               </Link>
             </div>

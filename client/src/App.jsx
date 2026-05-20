@@ -1,8 +1,8 @@
 import { Routes, Route } from "react-router-dom";
-
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import MainLayout from "./layouts/MainLayout";
 import AuthLayout from "./layouts/AuthLayout";
-
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import PrivateRoute from "./components/PrivateRoute";
 import RoleRoute from "./components/RoleRoute";
 
@@ -83,6 +83,24 @@ function App() {
         }
       />
 
+      <Route
+        path="/forgot-password"
+        element={
+          <AuthLayout>
+            <ForgotPasswordPage />
+          </AuthLayout>
+       }
+/>
+
+    <Route
+      path="/reset-password/:token"
+      element={
+        <AuthLayout>
+          <ResetPasswordPage />
+        </AuthLayout>
+      }
+/>
+
       {/* STUDENT ROUTES */}
       <Route
         path="/profile"
@@ -96,7 +114,7 @@ function App() {
       />
 
       <Route
-        path="/recommended-jobs"
+       path="/jobs/recommended"
         element={
           <PrivateRoute>
             <RoleRoute allowedRoles={["student"]}>
@@ -107,6 +125,15 @@ function App() {
           </PrivateRoute>
         }
       />
+
+      <Route
+path="/test-recommended"
+element={
+   <MainLayout>
+      <RecommendedJobsPage/>
+   </MainLayout>
+}
+/>
 
       <Route
         path="/saved-jobs"
