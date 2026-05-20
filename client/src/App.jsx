@@ -114,7 +114,7 @@ function App() {
       />
 
       <Route
-        path="/recommended-jobs"
+       path="/jobs/recommended"
         element={
           <PrivateRoute>
             <RoleRoute allowedRoles={["student"]}>
@@ -125,6 +125,15 @@ function App() {
           </PrivateRoute>
         }
       />
+
+      <Route
+path="/test-recommended"
+element={
+   <MainLayout>
+      <RecommendedJobsPage/>
+   </MainLayout>
+}
+/>
 
       <Route
         path="/saved-jobs"
