@@ -7,30 +7,29 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const token = localStorage.getItem("token");
-      if (token) {
-        try {
-          const role = localStorage.getItem("role") || "student";
-          setUser({ token, role });
-        } catch {
-          localStorage.removeItem("token");
-        }
+    const token = localStorage.getItem("token");
+    const storedUser = localStorage.getItem("user");
+    if (token && storedUser) {
+      try {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setUser(JSON.parse(storedUser));
+      } catch {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
       }
-      setLoading(false);
-    };
-    checkAuth();
+    }
+    setLoading(false);
   }, []);
 
-  const login = (token, role) => {
+  const login = (token, userData) => {
     localStorage.setItem("token", token);
-    localStorage.setItem("role", role);
-    setUser({ token, role });
+    localStorage.setItem("user", JSON.stringify(userData));
+    setUser(userData);
   };
 
   const logout = () => {
     localStorage.removeItem("token");
-    localStorage.removeItem("role");
+    localStorage.removeItem("user");
     setUser(null);
   };
 
