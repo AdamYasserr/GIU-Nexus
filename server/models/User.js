@@ -1,63 +1,41 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
+const experienceSchema = new mongoose.Schema({
+  title:    { type: String, default: "" },
+  company:  { type: String, default: "" },
+  duration: { type: String, default: "" },
+}, { _id: false });
+
+const educationSchema = new mongoose.Schema({
+  degree:      { type: String, default: "" },
+  institution: { type: String, default: "" },
+  year:        { type: String, default: "" },
+}, { _id: false });
+
 const userSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: true,
-    },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    password: {
-      type: String,
-      required: true,
-      minlength: 6,
-    },
+    name:     { type: String, required: true },
+    email:    { type: String, required: true, unique: true },
+    password: { type: String, required: true, minlength: 6, select: false },
     resetPasswordToken: String,
-resetPasswordExpire: Date,
-    role: {
-      type: String,
-      enum: ["student", "recruiter", "admin"],
-      default: "student",
-    },
-     status: {
-      type: String,
-      enum: ["pending", "approved", "rejected"],
-      default: "pending",
-    },
-    bio: {
-  type: String,
-  default: "",
-},
-
-    skills: {
-      type: [String],
-      default: [],
-},
-    profilePicture: {
-      type: String,
-      default: "",
-},
-savedJobs: [
-  {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'JobPost',
-    default: [],
+    resetPasswordExpire: Date,
+    role:   { type: String, enum: ["student", "recruiter", "admin"], default: "student" },
+    status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+    bio:            { type: String, default: "" },
+    skills:         { type: [String], default: [] },
+    profilePicture: { type: String, default: "" },
+    location:       { type: String, default: "" },
+    phone:          { type: String, default: "" },
+    experience:     { type: [experienceSchema], default: [] },
+    education:      { type: [educationSchema], default: [] },
+    savedJobs: [{ type: mongoose.Schema.Types.ObjectId, ref: "JobPost" }],
   },
-],
-  },
-  
   { timestamps: true }
 );
 
-
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
-
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });

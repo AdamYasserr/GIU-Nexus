@@ -1,511 +1,479 @@
-const JobPost = require('../models/JobPost');
-const User = require('../models/User');
-const fetch = require('node-fetch');
-const axios = require('axios').create(); 
+const path = require("path");
+const fs = require("fs");
+const User = require("../models/User");
+const bcrypt = require("bcryptjs");
 
-// ─────────────────────────────────────────────
-// Helper: send a consistent error response
-// ─────────────────────────────────────────────
-const sendError = (res, statusCode, message) => {
-  return res.status(statusCode).json({
-    success: false,
-    message,
-  });
-};
+// ── helpers ──────────────────────────────────────────────
+const publicFields = (u) => ({
+  _id: u._id,
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  bio: u.bio || "",
+  skills: u.skills || [],
+  profilePicture: u.profilePicture || "",
+  location: u.location || "",
+  phone: u.phone || "",
+  experience: u.experience || [],
+  education: u.education || [],
+  status: u.status,
+});
 
-// ─────────────────────────────────────────────
-// Helper: call Hugging Face with retry logic
-// ─────────────────────────────────────────────
-const classifyJobCategory = async (description, retries = 3) => {
-  const candidateLabels = ['Frontend', 'Backend', 'AI/ML', 'DevOps', 'Data Engineering', 'Other'];
-
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      const response = await axios.create().post(
-        'https://router.huggingface.co/hf-inference/models/facebook/bart-large-mnli',
-        {
-          inputs: description,
-          parameters: { candidate_labels: candidateLabels },
-          options: { wait_for_model: true },
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${process.env.HF_INFERENCE_TOKEN}`,
-            'Content-Type': 'application/json',
-          },
-          timeout: 30000,
-        }
-      );
-
-      const result = response.data;
-      console.log('HF RESULT:', result);
-
-      // New response format: array of {label, score}
-      if (Array.isArray(result) && result.length > 0) {
-        return result[0].label;
-      }
-
-      // Old response format: {labels[], scores[]}
-      if (result.labels && result.labels.length > 0) {
-        return result.labels[0];
-      }
-
-      return 'Other';
-
-    } catch (err) {
-      const msg = err.response?.data || err.message;
-      console.error(`HF attempt ${attempt} failed:`, msg);
-
-      if (attempt < retries) {
-        console.log(`Retrying in 5s...`);
-        await new Promise(r => setTimeout(r, 5000));
-      }
-    }
-  }
-
-  return 'Other';
-};
-// ─────────────────────────────────────────────
-// @desc    Get all open jobs (public)
-// @route   GET /api/jobs
-// @access  Public
-// ─────────────────────────────────────────────
-exports.getJobs = async (req, res) => {
+// =========================================
+// GET PROFILE
+// =========================================
+exports.getProfile = async (req, res, next) => {
   try {
-    const {
-      page = 1,
-      limit = 10,
-      category,
-      location,
-      type,
-      search,
-      sortBy = 'createdAt',
-      order = 'desc',
-    } = req.query;
 
-    const filter = { status: 'open' };
-
-    if (category) filter.category = category;
-    if (location) filter.location = { $regex: location, $options: 'i' };
-    if (type) filter.type = type;
-
-    if (search) {
-      filter.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { company: { $regex: search, $options: 'i' } },
-        { requirements: { $in: [new RegExp(search, 'i')] } },
-      ];
-    }
-
-    const pageNum = Math.max(1, parseInt(page));
-    const limitNum = Math.min(50, Math.max(1, parseInt(limit)));
-    const skip = (pageNum - 1) * limitNum;
-    const sortOrder = order === 'asc' ? 1 : -1;
-
-    const [jobs, total] = await Promise.all([
-      JobPost.find(filter)
-        .populate('createdBy', 'name email')
-        .sort({ [sortBy]: sortOrder })
-        .skip(skip)
-        .limit(limitNum)
-        .lean(),
-      JobPost.countDocuments(filter),
-    ]);
-
-    res.status(200).json({
-      success: true,
-      count: jobs.length,
-      total,
-      totalPages: Math.ceil(total / limitNum),
-      currentPage: pageNum,
-      data: jobs,
-    });
-
-  } catch (err) {
-    console.error('getJobs error:', err);
-    sendError(res, 500, 'Server error while fetching jobs');
-  }
-};
-
-// ─────────────────────────────────────────────
-// @desc    Get a single job by ID
-// @route   GET /api/jobs/:id
-// @access  Public
-// ─────────────────────────────────────────────
-exports.getJobById = async (req, res) => {
-  try {
-    const job = await JobPost.findById(req.params.id)
-      .populate('createdBy', 'name email')
-      .lean();
-
-    if (!job) {
-      return sendError(res, 404, 'Job not found');
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Not authenticated",
+      });
     }
 
     res.status(200).json({
       success: true,
-      data: job,
+      user: publicFields(req.user),
     });
 
   } catch (err) {
-    if (err.name === 'CastError') {
-      return sendError(res, 400, 'Invalid job ID format');
-    }
-    console.error('getJobById error:', err);
-    sendError(res, 500, 'Server error while fetching job');
+    next(err);
   }
 };
 
-// ─────────────────────────────────────────────
-// @desc    Create a new job
-// @route   POST /api/jobs
-// @access  Private (recruiter + approved only)
-// ─────────────────────────────────────────────
-exports.createJob = async (req, res) => {
+// =========================================
+// UPDATE PROFILE
+// =========================================
+exports.updateProfile = async (req, res, next) => {
   try {
-    // ── Enforcement: must be recruiter ──────────────────────────
-    if (req.user.role !== 'recruiter') {
-      return sendError(res, 403, 'Only recruiters can post jobs');
-    }
-
-    // ── Enforcement: recruiter must be approved ─────────────────
-    if (req.user.status !== 'approved') {
-      return sendError(
-        res,
-        403,
-        'Your recruiter account is pending approval. You cannot post jobs yet.'
-      );
-    }
 
     const {
-      title,
-      company,
-      description,
-      requirements,
+      name,
+      bio,
       location,
-      type,
-      salary,
-      totalSlots,
-      status,
-    } = req.body;
+      phone,
+      skills,
+      experience,
+      education,
+    } = req.body || {};
 
-    // ── Basic Validation ────────────────────────────────────────
-    if (!title || !company || !description || !location || !totalSlots) {
-      return sendError(
-        res,
-        400,
-        'Title, company, description, location, and totalSlots are required'
-      );
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
     }
 
-    // ── AI Job Category Classification ──────────────────────────
-    let category = 'Other';
+    if (name !== undefined) user.name = name;
+    if (bio !== undefined) user.bio = bio;
+    if (location !== undefined) user.location = location;
+    if (phone !== undefined) user.phone = phone;
+    if (skills !== undefined) user.skills = skills;
+    if (experience !== undefined) user.experience = experience;
+    if (education !== undefined) user.education = education;
 
-    try {
-      category = await classifyJobCategory(description);
-    } catch (err) {
-      // Non-fatal — gracefully fall back to 'Other'
-      console.error('Job classification failed:', err.message);
-      category = 'Other';
-    }
-
-    // ── Create Job ──────────────────────────────────────────────
-    const job = await JobPost.create({
-      title,
-      company,
-      description,
-      requirements: requirements || [],
-      location,
-      type,
-      salary,
-      totalSlots,
-      category,
-      status: status || 'open',
-      createdBy: req.user.id,
-    });
-
-    await job.populate('createdBy', 'name email');
-
-    res.status(201).json({
-      success: true,
-      data: job,
-    });
-
-  } catch (err) {
-    if (err.name === 'ValidationError') {
-      const messages = Object.values(err.errors).map((e) => e.message);
-      return sendError(res, 400, messages.join('. '));
-    }
-    console.error('createJob error:', err);
-    sendError(res, 500, 'Server error while creating job');
-  }
-};
-
-// ─────────────────────────────────────────────
-// @desc    Update a job
-// @route   PUT /api/jobs/:id
-// @access  Private (owner recruiter only)
-// ─────────────────────────────────────────────
-exports.updateJob = async (req, res) => {
-  try {
-    const job = await JobPost.findById(req.params.id);
-
-    if (!job) {
-      return sendError(res, 404, 'Job not found');
-    }
-
-    // ── Enforcement: only owner recruiter can update ────────────
-    if (job.createdBy.toString() !== req.user.id.toString()) {
-      return sendError(
-        res,
-        403,
-        'You are not authorized to update this job. Only the job owner can make changes.'
-      );
-    }
-
-    // ── Whitelist updatable fields ──────────────────────────────
-    const allowedUpdates = [
-      'title',
-      'company',
-      'description',
-      'requirements',
-      'location',
-      'type',
-      'salary',
-      'totalSlots',
-      'category',
-      'status',
-    ];
-
-    allowedUpdates.forEach((field) => {
-      if (req.body[field] !== undefined) {
-        job[field] = req.body[field];
-      }
-    });
-
-    const updatedJob = await job.save();
-    await updatedJob.populate('createdBy', 'name email');
+    await user.save();
 
     res.status(200).json({
       success: true,
-      data: updatedJob,
+      user: publicFields(user),
     });
 
   } catch (err) {
-    if (err.name === 'CastError') {
-      return sendError(res, 400, 'Invalid job ID format');
-    }
-    if (err.name === 'ValidationError') {
-      const messages = Object.values(err.errors).map((e) => e.message);
-      return sendError(res, 400, messages.join('. '));
-    }
-    console.error('updateJob error:', err);
-    sendError(res, 500, 'Server error while updating job');
+    next(err);
   }
 };
 
-// ─────────────────────────────────────────────
-// @desc    Get recommended jobs
-// @route   GET /api/jobs/recommended
-// @access  Private (student)
-// ─────────────────────────────────────────────
-exports.getRecommendedJobs = async (req, res, next) => {
+// =========================================
+// UPLOAD PROFILE PICTURE
+// =========================================
+exports.uploadProfilePicture = async (req, res, next) => {
   try {
-    const user = req.user;
-    const userSkills = user.skills;
 
-    if (!userSkills || userSkills.length === 0) {
+    if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: 'No skills found for user',
+        message: "No file uploaded",
       });
-    }
-
-    const studentText = userSkills.join(', ');
-
-    const jobs = await JobPost.find({ status: 'open' }).populate('createdBy', 'name email');
-
-    if (jobs.length === 0) {
-      return res.status(200).json({
-        success: true,
-        jobs: [],
-      });
-    }
-
-    const jobTexts = jobs.map((job) => {
-      const requirements = Array.isArray(job.requirements)
-        ? job.requirements.join(', ')
-        : '';
-      return `${job.title}. ${requirements}`;
-    });
-
-    let embeddings;
-
-    try {
-      const response = await fetch(
-        'https://router.huggingface.co/hf-inference/models/sentence-transformers/all-MiniLM-L6-v2',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${process.env.HF_INFERENCE_TOKEN}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            inputs: {
-              source_sentence: studentText,
-              sentences: jobTexts,
-            },
-          }),
-        }
-      );
-
-      embeddings = await response.json();
-      console.log('HF EMBEDDINGS RESPONSE:', embeddings);
-
-      if (embeddings.error) {
-        throw new Error(embeddings.error);
-      }
-
-    } catch (err) {
-      console.error('HF embeddings failed:', err.message);
-
-      return res.status(200).json({
-        success: true,
-        fallback: true,
-        jobs,
-      });
-    }
-
-    const scoredJobs = jobs.map((job, index) => ({
-      ...job.toObject(),
-      score: Number(embeddings[index].toFixed(4)),
-    }));
-
-    scoredJobs.sort((a, b) => b.score - a.score);
-
-    res.status(200).json({
-      success: true,
-      count: scoredJobs.length,
-      jobs: scoredJobs,
-    });
-
-  } catch (err) {
-    next(err);
-  }
-};
-
-exports.getMyJobs = async (req, res, next) => {
-  try {
-    const jobs = await JobPost.find({ createdBy: req.user._id })
-      .populate('createdBy', 'name email');
-
-    res.status(200).json({
-      success: true,
-      jobs
-    });
-  } catch (err) {
-    next(err);
-  }
-};
-// ─────────────────────────────────────────────
-// @desc    Save / unsave a job
-// @route   POST /api/jobs/:id/save
-// @access  Private (student)
-// ─────────────────────────────────────────────
-exports.saveJob = async (req, res) => {
-  try {
-
-    const job = await JobPost.findById(req.params.id);
-
-    if (!job) {
-      return sendError(res, 404, 'Job not found');
-    }
-
-    if (job.status !== 'open') {
-      return sendError(res, 400, 'Cannot save a closed job');
     }
 
     const user = await User.findById(req.user._id);
 
-    // Ensure array exists
-    if (!user.savedJobs) {
-      user.savedJobs = [];
-    }
-
-    const alreadySaved = user.savedJobs.some(
-      (id) => id.toString() === job._id.toString()
-    );
-
-    // Toggle unsave
-    if (alreadySaved) {
-
-      user.savedJobs = user.savedJobs.filter(
-        (id) => id.toString() !== job._id.toString()
-      );
-
-      await user.save();
-
-      return res.status(200).json({
-        success: true,
-        message: 'Job removed from saved',
-        saved: false,
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
       });
     }
 
-    // Save job
-    user.savedJobs.push(job._id);
+    // Delete old picture if local
+    if (
+      user.profilePicture &&
+      user.profilePicture.startsWith("/uploads/")
+    ) {
+
+      const oldPath = path.join(
+        __dirname,
+        "..",
+        "public",
+        user.profilePicture
+      );
+
+      if (fs.existsSync(oldPath)) {
+        fs.unlinkSync(oldPath);
+      }
+    }
+
+    user.profilePicture = `/uploads/profiles/${req.file.filename}`;
 
     await user.save();
 
-    return res.status(200).json({
+    res.status(200).json({
       success: true,
-      message: 'Job saved',
-      saved: true,
+      profilePicture: user.profilePicture,
     });
 
   } catch (err) {
-
-    console.error('saveJob error:', err);
-
-    sendError(
-      res,
-      500,
-      'Server error while saving job'
-    );
+    next(err);
   }
 };
 
-// ─────────────────────────────────────────────
-// @desc    Get saved jobs
-// @route   GET /api/jobs/saved
-// @access  Private (student)
-// ─────────────────────────────────────────────
-exports.getSavedJobs = async (req, res) => {
+// =========================================
+// REMOVE PROFILE PICTURE
+// =========================================
+exports.removeProfilePicture = async (req, res, next) => {
   try {
 
-    const user = await User.findById(
-      req.user._id
-    ).populate({
-      path: 'savedJobs',
-      select:
-        '_id title company location type status createdAt',
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (
+      user.profilePicture &&
+      user.profilePicture.startsWith("/uploads/")
+    ) {
+
+      const oldPath = path.join(
+        __dirname,
+        "..",
+        "public",
+        user.profilePicture
+      );
+
+      if (fs.existsSync(oldPath)) {
+        fs.unlinkSync(oldPath);
+      }
+    }
+
+    user.profilePicture = "";
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      profilePicture: "",
     });
 
-    return res.status(200).json({
+  } catch (err) {
+    next(err);
+  }
+};
+
+// =========================================
+// CHANGE PASSWORD
+// =========================================
+exports.changePassword = async (req, res, next) => {
+  try {
+
+    const { currentPassword, newPassword } = req.body || {};
+
+    const user = await User.findById(req.user._id)
+      .select("+password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const isMatch = await bcrypt.compare(
+      currentPassword,
+      user.password
+    );
+
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Current password is incorrect",
+      });
+    }
+
+    user.password = newPassword;
+
+    await user.save();
+
+    res.status(200).json({
       success: true,
-      jobs: user.savedJobs,
+      message: "Password updated successfully",
+    });
+
+  } catch (err) {
+    next(err);
+  }
+};
+
+// =========================================
+// EXTRACT SKILLS (HuggingFace NER)
+// =========================================
+exports.extractSkills = async (req, res, next) => {
+  try {
+
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Not authenticated",
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const bioText = req.body?.bio || user.bio || "";
+
+    if (bioText.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Bio is empty. Update your profile first.",
+      });
+    }
+
+    // Save latest bio if sent
+    if (req.body?.bio) {
+      user.bio = req.body.bio;
+      await user.save();
+    }
+
+    // Retry HuggingFace request
+    let result = null;
+    let lastError = null;
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+
+      console.log(`HF attempt ${attempt}...`);
+
+      try {
+
+        const response = await fetch(
+          "https://router.huggingface.co/hf-inference/models/dslim/bert-base-NER",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${process.env.HF_API_TOKEN}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              inputs: bioText,
+              options: { wait_for_model: true },
+            }),
+          }
+        );
+
+        const rawText = await response.text();
+
+        console.log(
+          `HF attempt ${attempt} status:`,
+          response.status
+        );
+
+        console.log(
+          `HF attempt ${attempt} raw:`,
+          rawText.slice(0, 300)
+        );
+
+        if (!response.ok) {
+
+          lastError = `HTTP ${response.status}: ${rawText.slice(0, 200)}`;
+
+          await new Promise((r) =>
+            setTimeout(r, 3000)
+          );
+
+          continue;
+        }
+
+        result = JSON.parse(rawText);
+
+        break;
+
+      } catch (err) {
+
+        lastError = err.message;
+
+        await new Promise((r) =>
+          setTimeout(r, 3000)
+        );
+      }
+    }
+
+    if (!result) {
+      return res.status(502).json({
+        success: false,
+        message:
+          "HuggingFace model unavailable after 3 attempts",
+        detail: lastError,
+      });
+    }
+
+    if (!Array.isArray(result)) {
+      return res.status(502).json({
+        success: false,
+        message:
+          result.error ||
+          "Unexpected response shape from HuggingFace",
+      });
+    }
+
+    const entities = Array.isArray(result[0])
+      ? result[0]
+      : result;
+
+    // Merge BERT subword tokens
+    const mergedEntities = [];
+
+    for (const entity of entities) {
+
+      if (
+        entity.word.startsWith("##") &&
+        mergedEntities.length > 0
+      ) {
+
+        mergedEntities[
+          mergedEntities.length - 1
+        ].word += entity.word.slice(2);
+
+      } else {
+
+        mergedEntities.push({
+          ...entity,
+        });
+      }
+    }
+
+    // Extract technical skills
+    const skills = mergedEntities
+      .filter(
+        (e) =>
+          e.entity_group === "MISC" ||
+          e.entity_group === "ORG"
+      )
+      .map((e) =>
+        e.word.replace(/\s+/g, "")
+      );
+
+    // =========================================
+    // SKILL NORMALIZATION + CLEANING
+    // =========================================
+
+    const SKILL_MAPPINGS = {
+      reactjs: "React",
+      react: "React",
+      node: "Node.js",
+      nodejs: "Node.js",
+      js: "JavaScript",
+      javascript: "JavaScript",
+      ts: "TypeScript",
+      typescript: "TypeScript",
+      mongo: "MongoDB",
+      mongodb: "MongoDB",
+      expressjs: "Express",
+      express: "Express",
+      ai: "Artificial Intelligence",
+      ml: "Machine Learning",
+      py: "Python",
+      awscloud: "AWS",
+      gitgithub: "Git",
+    };
+
+    const VALID_SKILLS = [
+      "React",
+      "Node.js",
+      "JavaScript",
+      "TypeScript",
+      "MongoDB",
+      "Express",
+      "Python",
+      "Java",
+      "C++",
+      "Docker",
+      "AWS",
+      "Git",
+      "TensorFlow",
+      "Machine Learning",
+      "Artificial Intelligence",
+      "SQL",
+      "HTML",
+      "CSS",
+      "Next.js",
+      "React Native",
+      "Firebase",
+      "Tailwind",
+      "Redux",
+      "REST API",
+      "GraphQL",
+    ];
+
+    const normalizedSkills = skills
+      .map((s) =>
+        s
+          .replace(/[^a-zA-Z0-9+#.]/g, "")
+          .trim()
+          .toLowerCase()
+      )
+      .filter(Boolean)
+      .map((s) => SKILL_MAPPINGS[s] || s);
+
+    const cleanSkills = [
+      ...new Set(
+        normalizedSkills.filter((s) =>
+          VALID_SKILLS.includes(s)
+        )
+      ),
+    ];
+
+    // Save extracted skills
+    user.skills = cleanSkills;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      bio: bioText,
+      skills: cleanSkills,
+      extracted: mergedEntities,
     });
 
   } catch (err) {
 
-    console.error('getSavedJobs error:', err);
-
-    sendError(
-      res,
-      500,
-      'Server error while fetching saved jobs'
+    console.error(
+      "Extract skills error:",
+      err.message
     );
+
+    next(err);
   }
 };
-

@@ -60,33 +60,60 @@ exports.register = async (req, res) => {
 // LOGIN
 exports.login = async (req, res) => {
   try {
+
     const { email, password } = req.body;
 
-    // Find user
-    const user = await User.findOne({ email });
-
-    // Check password
-    if (user && (await user.matchPassword(password))) {
-      res.status(200).json({
-        success: true,
-        user: {
-          _id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          status: user.status,
-        },
-        token: generateToken(user._id),
+    // VALIDATE INPUTS
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Please provide email and password",
       });
+    }
 
-    } else {
-      res.status(401).json({
+    // IMPORTANT:
+    // SELECT PASSWORD
+    const user = await User.findOne({
+      email,
+    }).select("+password");
+
+    // CHECK USER EXISTS
+    if (!user) {
+      return res.status(401).json({
         success: false,
         message: "Invalid email or password",
       });
     }
 
+    // CHECK PASSWORD
+    const isMatch =
+      await user.matchPassword(password);
+
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    // SUCCESS
+    res.status(200).json({
+      success: true,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        status: user.status,
+      },
+      token: generateToken(user._id),
+    });
+
   } catch (error) {
+
+    console.log("LOGIN ERROR:", error);
+
     res.status(500).json({
       success: false,
       message: error.message,
