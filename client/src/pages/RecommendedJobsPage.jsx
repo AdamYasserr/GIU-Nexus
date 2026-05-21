@@ -1,78 +1,41 @@
-import { useState, useEffect } from 'react';
-import api from '../api/api';
-import JobCard from '../components/jobs/JobCard';
-import EmptyState from '../components/common/EmptyState';
-import Spinner from '../components/Spinner';
+import RecommendedJobCard from "../components/jobs/RecommendedJobCard";
+
+const demoJobs = [
+  {
+    companyLetter: "R",
+    title: "Senior Frontend Engineer",
+    company: "Rocket Labs",
+    location: "Remote, US",
+    skills: ["React", "JavaScript", "Tailwind"],
+    salary: "$120K - $160K",
+    postedAt: "Posted 2 days ago",
+    matchScore: 92,
+  },
+];
+
+const FloatingPill = ({ label, className }) => (
+  <div
+    aria-hidden="true"
+    className={`absolute rounded-full px-6 py-3 text-lg font-semibold text-slate-600/80 dark:text-slate-300/70 bg-white/50 dark:bg-slate-700/40 shadow-[0_10px_30px_rgba(0,0,0,0.08)] backdrop-blur-sm blur-[0.5px] ${className}`}
+  >
+    {label}
+  </div>
+);
 
 const RecommendedJobsPage = () => {
-  const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchRecommendations = async () => {
-      try {
-        setLoading(true);
-        const response = await api.get('/jobs/recommended');
-        setJobs(response.data);
-      } catch (err) {
-        console.error('Error fetching recommendations:', err);
-        setError('Failed to load personalized job recommendations. Please try again later.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchRecommendations();
-  }, []);
-
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-6 md:p-10 text-[#0F172A]">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            AI Recommended Jobs
-            <span className="text-2xl" role="img" aria-label="sparkles">✨</span>
-          </h1>
-          <p className="text-[#475569] mt-2">
-            Personalized opportunities based on your skills, profile, and career goals.
-          </p>
-        </div>
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-[#eef2f7] to-[#dce6f2] dark:from-slate-950 dark:to-slate-900 p-4 sm:p-8 md:p-12">
+      <FloatingPill label="Node" className="-left-8 top-24 -rotate-6 z-0" />
+      <FloatingPill label="MongoDB" className="-right-10 bottom-20 rotate-6 z-0" />
 
-        {loading && (
-          <div className="flex flex-col justify-center items-center h-64 text-[#2563EB]">
-            <Spinner size="lg" />
-            <p className="text-[#475569] font-medium mt-4">Analyzing your profile for the best matches...</p>
-          </div>
-        )}
+      <div className="relative z-10 mx-auto max-w-5xl flex flex-col items-center gap-8">
+        <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white text-center">
+          Recommended for You
+        </h1>
 
-        {error && !loading && (
-          <div className="bg-red-50 text-red-600 p-4 rounded-lg border border-red-200 shadow-sm">
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && jobs.length === 0 && (
-          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_2px_8px_rgba(0,0,0,0.05)]">
-            <EmptyState 
-              title="No recommendations yet" 
-              message="Update your profile and skills to help our AI find the best roles tailored for you."
-              icon="🔍"
-            />
-          </div>
-        )}
-
-        {!loading && !error && jobs.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {jobs.map((job) => (
-              <JobCard 
-                key={job._id} 
-                // eslint-disable-next-line react-hooks/purity
-                job={{ ...job, matchScore: job.matchScore || Math.floor(Math.random() * 20) + 80 }} 
-              />
-            ))}
-          </div>
-        )}
+        {demoJobs.map((job) => (
+          <RecommendedJobCard key={job.title} job={job} />
+        ))}
       </div>
     </div>
   );

@@ -197,19 +197,42 @@ exports.extractSkills = async (req, res, next) => {
       }
     }
 
-    // Extract probable technical skills
+    const SKILL_MAPPINGS = {
+      reactjs: "React",
+      react: "React",
+      node: "Node.js",
+      nodejs: "Node.js",
+      expressjs: "Express",
+      express: "Express",
+      js: "JavaScript",
+      javascript: "JavaScript",
+      ts: "TypeScript",
+      typescript: "TypeScript",
+      mongo: "MongoDB",
+      mongodb: "MongoDB",
+      py: "Python",
+      ai: "Artificial Intelligence",
+      ml: "Machine Learning",
+      awscloud: "AWS",
+      gitgithub: "Git",
+    };
+
+    const VALID_SKILLS = new Set([
+      "React", "Node.js", "Express", "MongoDB", "JavaScript", "TypeScript", "Python", "Java", "C++", "SQL",
+      "HTML", "CSS", "Tailwind", "Redux", "Next.js", "React Native", "Docker", "AWS", "Git", "GraphQL",
+      "REST API", "TensorFlow", "Machine Learning", "Artificial Intelligence", "Firebase",
+    ]);
+
     const skills = mergedEntities
       .filter((e) => e.entity_group === "MISC" || e.entity_group === "ORG")
-      .map((e) => e.word.replace(/\s+/g, ""));
+      .map((e) => e.word.replace(/\s+/g, " "));
 
-    // Clean skills
-    const cleanSkills = [
-      ...new Set(
-        skills
-          .map((s) => s.replace(/[^a-zA-Z0-9+#.]/g, "").trim())
-          .filter((s) => s.length > 1)
-      ),
-    ];
+    const normalizedSkills = skills
+      .map((s) => s.replace(/[^a-zA-Z0-9+#.\s-]/g, "").trim().toLowerCase())
+      .filter((s) => s.length > 1)
+      .map((s) => SKILL_MAPPINGS[s] || s);
+
+    const cleanSkills = [...new Set(normalizedSkills.filter((s) => VALID_SKILLS.has(s)))];
 
     user.skills = cleanSkills;
     await user.save();
