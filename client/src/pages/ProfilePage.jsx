@@ -3,6 +3,8 @@ import { getProfile } from "../services/profileService";
 import SkillChip from "../components/SkillChip";
 import ExtractSkillsSection from "../components/ExtractSkillsSection";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5050";
+
 const ProfilePage = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -36,7 +38,7 @@ const ProfilePage = () => {
       >
         <div className="flex items-center gap-4">
           <img
-            src={profile.profilePicture}
+            src={profile?.profilePicture?.startsWith("/") ? `${API_BASE_URL}${profile.profilePicture}` : profile.profilePicture}
             alt="profile"
             className="w-24 h-24 rounded-full object-cover"
           />
