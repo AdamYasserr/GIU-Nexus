@@ -247,34 +247,6 @@ function App() {
       />
 
     </Routes>
-    <Route
-  path="/profile"
-  element={
-    <PrivateRoute>
-      <RoleRoute role="jobSeeker">
-        <ProfilePage />
-      </RoleRoute>
-    </PrivateRoute>
-  }
-/>
-
-<Route
-  path="/profile/edit"
-  element={
-    <PrivateRoute>
-      <EditProfilePage />
-    </PrivateRoute>
-  }
-/>
-
-<Route
-  path="/profile/change-password"
-  element={
-    <PrivateRoute>
-      <ChangePasswordPage />
-    </PrivateRoute>
-  }
-/>
   );
 }
 
