@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../services/api';
+import api from '../api/api';
 import { useAuth } from '../context/useAuth';
 import { useDarkMode } from '../context/DarkModeContext';
 

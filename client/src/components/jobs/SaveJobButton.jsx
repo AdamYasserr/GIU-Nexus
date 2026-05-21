@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import api from '../../services/api';
+import api from '../../api/api';
 
 export default function SaveJobButton({ jobId, isSaved = false }) {
   const [saved, setSaved] = useState(isSaved);
@@ -17,7 +17,6 @@ export default function SaveJobButton({ jobId, isSaved = false }) {
       setSaved(!saved);
     } catch (err) {
       console.error('Error saving job:', err);
-      // In a full app, you might show a toast here
     } finally {
       setLoading(false);
     }

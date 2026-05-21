@@ -1,6 +1,6 @@
 export default function SkillChip({ skill }) {
   if (!skill) return null;
-  
+
   return (
     <span
       className="

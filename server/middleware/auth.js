@@ -9,23 +9,17 @@ exports.protect = async (req, res, next) => {
     req.headers.authorization.startsWith("Bearer")
   ) {
     try {
-
       token = req.headers.authorization.split(" ")[1];
 
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET
-      );
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      req.user = await User.findById(decoded.id)
-        .select("-password");
+      req.user = await User.findById(decoded.id).select("-password");
 
-      next();
-
+      return next();
     } catch (error) {
-      return res.status(401).json({ success: false,
+      return res.status(401).json({
         success: false,
-        message: "Not authorized",
+        message: "Not authorized, token failed",
       });
     }
   }
@@ -35,39 +29,22 @@ exports.protect = async (req, res, next) => {
       success: false,
       message: "No token provided",
     });
-    return res.status(401).json({ success: false, message: "No token provided" });
   }
 };
 
+// Single clean authorize (duplicate removed)
 exports.authorize = (...roles) => {
   return (req, res, next) => {
-
-    // Ensure authenticated user exists
     if (!req.user) {
       return res.status(401).json({
         success: false,
         message: "Not authenticated",
       });
     }
-
-    // Role authorization
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        message: `Role (${req.user.role}) not authorized`,
-      });
-    }
-
-    next();
-  };
-};
-
-exports.authorize = (...roles) => {
-  return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: `Role '${req.user.role}' is not authorized to access this route`,
+        message: `Role '${req.user.role}' is not authorized`,
       });
     }
     next();
