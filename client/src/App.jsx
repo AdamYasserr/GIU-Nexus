@@ -6,39 +6,48 @@ import AuthLayout from "./layouts/AuthLayout";
 import PrivateRoute from "./components/PrivateRoute";
 import RoleRoute from "./components/RoleRoute";
 
+// Public Pages
 import HomePage from "./pages/HomePage";
+import JobListPage from "./pages/JobListPage";
+import JobDetailPage from "./pages/JobDetailPage";
 
+// Auth Pages
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 
+// Profile Pages
 import ProfilePage from "./pages/ProfilePage";
 import EditProfilePage from "./pages/EditProfilePage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 
-import JobListPage from "./pages/JobListPage";
-import JobDetailPage from "./pages/JobDetailPage";
+// Student Pages
 import RecommendedJobsPage from "./pages/RecommendedJobsPage";
 import SavedJobsPage from "./pages/SavedJobsPage";
+import MyApplicationsPage from "./pages/MyApplicationsPage";
 
+// Recruiter Pages
 import RecruiterDashboard from "./pages/RecruiterDashboard";
 import CreateJobPage from "./pages/CreateJobPage";
 import EditJobPage from "./pages/EditJobPage";
 import ApplicantsPage from "./pages/ApplicantsPage";
 
-import MyApplicationsPage from "./pages/MyApplicationsPage";
-
+// Admin Pages
 import AdminDashboard from "./pages/AdminDashboard";
 import PendingRecruitersPage from "./pages/PendingRecruitersPage";
 import AdminJobsPage from "./pages/AdminJobsPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 
+// Misc
 import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
   return (
     <Routes>
 
-      {/* PUBLIC ROUTES */}
+      {/* ================================================= */}
+      {/* PUBLIC ROUTES                                     */}
+      {/* ================================================= */}
+
       <Route
         path="/"
         element={
@@ -66,7 +75,10 @@ function App() {
         }
       />
 
-      {/* AUTH ROUTES */}
+      {/* ================================================= */}
+      {/* AUTH ROUTES                                       */}
+      {/* ================================================= */}
+
       <Route
         path="/login"
         element={
@@ -85,7 +97,10 @@ function App() {
         }
       />
 
-      {/* PROFILE ROUTES */}
+      {/* ================================================= */}
+      {/* PROFILE ROUTES                                    */}
+      {/* ================================================= */}
+
       <Route
         path="/profile"
         element={
@@ -119,7 +134,10 @@ function App() {
         }
       />
 
-      {/* STUDENT ROUTES */}
+      {/* ================================================= */}
+      {/* STUDENT ROUTES                                    */}
+      {/* ================================================= */}
+
       <Route
         path="/recommended-jobs"
         element={
@@ -159,7 +177,10 @@ function App() {
         }
       />
 
-      {/* RECRUITER ROUTES */}
+      {/* ================================================= */}
+      {/* RECRUITER ROUTES                                  */}
+      {/* ================================================= */}
+
       <Route
         path="/recruiter/dashboard"
         element={
@@ -212,7 +233,10 @@ function App() {
         }
       />
 
-      {/* ADMIN ROUTES */}
+      {/* ================================================= */}
+      {/* ADMIN ROUTES                                      */}
+      {/* ================================================= */}
+
       <Route
         path="/admin/dashboard"
         element={
@@ -265,7 +289,10 @@ function App() {
         }
       />
 
-      {/* 404 */}
+      {/* ================================================= */}
+      {/* 404 ROUTE                                         */}
+      {/* ================================================= */}
+
       <Route
         path="*"
         element={<NotFoundPage />}

@@ -1,22 +1,6 @@
 export default function SkillChip({ skill }) {
-  if (!skill) return null;
-
   return (
-    <span
-      className="
-        inline-flex
-        items-center
-        px-3
-        py-1
-        rounded-full
-        text-sm
-        font-medium
-      "
-      style={{
-        backgroundColor: "#DBEAFE",
-        color: "#1D4ED8",
-      }}
-    >
+    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
       {skill}
     </span>
   );

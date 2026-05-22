@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { extractSkills } from "../services/profileService";
+import { extractSkills } from "../../services/profileservice";
 
-const ExtractSkillsSection = ({ refreshProfile }) => {
+export default function ExtractSkillsSection({ refreshProfile, outlineOnly = false }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -9,45 +9,42 @@ const ExtractSkillsSection = ({ refreshProfile }) => {
     try {
       setLoading(true);
       setError("");
-
       await extractSkills();
-
       await refreshProfile();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Failed to extract skills"
-      );
+      setError(err.response?.data?.message || "Failed to extract skills");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <button
         onClick={handleExtract}
         disabled={loading}
-        className="px-4 py-2 rounded-lg text-white font-medium"
-        style={{
-          backgroundColor: "#2563EB",
-        }}
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-50"
+        style={
+          outlineOnly
+            ? { background: "transparent", color: "#2563EB", border: "1.5px solid #2563EB" }
+            : { background: "#2563EB", color: "#fff", border: "1.5px solid #2563EB" }
+        }
       >
-        {loading
-          ? "Extracting..."
-          : "Extract Skills from Bio"}
+        {loading ? (
+          <>
+            <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            Extracting…
+          </>
+        ) : (
+          <>
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Extract Skills from Bio
+          </>
+        )}
       </button>
-
-      {error && (
-        <p
-          className="text-sm"
-          style={{ color: "#991B1B" }}
-        >
-          {error}
-        </p>
-      )}
+      {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   );
-};
-
-export default ExtractSkillsSection;
+}

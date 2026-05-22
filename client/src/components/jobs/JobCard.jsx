@@ -1,62 +1,98 @@
-import { Link } from 'react-router-dom';
-import CategoryBadge from './CategoryBadge';
-import SkillChip from './SkillChip';
-import SaveJobButton from './SaveJobButton';
+import CategoryBadge from "./CategoryBadge";
+import SkillChip from "./SkillChip";
+import MatchScore from "./MatchScore";
+import SaveJobButton from "./SaveJobButton";
 
-export default function JobCard({ job }) {
-  const { _id, title, company, location, type, salary, requirements = [], category, createdAt, matchScore } = job;
-  
-  const getScoreColor = (score) => {
-    if (score >= 90) return 'bg-green-100 text-green-800 border-green-200';
-    if (score >= 80) return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-    return 'bg-orange-100 text-orange-800 border-orange-200';
-  };
+const MAX_SKILLS_SHOWN = 5;
 
-  const formattedDate = createdAt ? new Date(createdAt).toLocaleDateString() : 'Recently';
+export default function JobCard({ job, onApply, onSaveToggle }) {
+  const {
+    _id,
+    title,
+    company,
+    location,
+    category,
+    matchScore,
+    description,
+    requiredSkills = [],
+    isSaved = false,
+  } = job;
+
+  const visibleSkills = requiredSkills.slice(0, MAX_SKILLS_SHOWN);
+  const extraCount = requiredSkills.length - MAX_SKILLS_SHOWN;
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow relative">
-      <div className="absolute top-6 right-6">
-        <SaveJobButton jobId={_id} isSaved={job.isSaved || false} />
-      </div>
+    <article
+      className="
+        group relative flex flex-col bg-white rounded-2xl
+        border border-slate-200
+        shadow-[0_2px_8px_rgba(0,0,0,0.05)]
+        hover:shadow-[0_8px_24px_rgba(37,99,235,0.10)]
+        hover:border-blue-200
+        transition-all duration-200
+        overflow-hidden
+      "
+    >
+      {/* Top accent strip — visible on hover */}
+      <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-blue-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
 
-      <div className="flex justify-between items-start mb-4 pr-8">
-        <div>
-          <Link to={`/jobs/${_id}`} className="text-xl font-semibold text-gray-900 hover:text-blue-600 block mb-1">
-            {title}
-          </Link>
-          <div className="text-gray-600 font-medium">{company}</div>
+      <div className="flex flex-col gap-4 p-5 flex-1">
+        {/* Header row */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex-1 min-w-0">
+            <h3 className="text-base font-semibold text-slate-900 leading-snug truncate">{title}</h3>
+            <p className="text-sm text-slate-500 mt-0.5">
+              {company}
+              {location && (
+                <>
+                  <span className="mx-1.5 text-slate-300">·</span>
+                  {location}
+                </>
+              )}
+            </p>
+          </div>
+          <CategoryBadge category={category} />
         </div>
-        {matchScore && (
-          <div className={`px-3 py-1 rounded-full border text-sm font-bold ${getScoreColor(matchScore)}`}>
-            {matchScore}% Match
+
+        {/* Match score */}
+        {typeof matchScore === "number" && <MatchScore score={matchScore} />}
+
+        {/* Description */}
+        {description && (
+          <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">{description}</p>
+        )}
+
+        {/* Skills */}
+        {visibleSkills.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {visibleSkills.map((skill) => (
+              <SkillChip key={skill} skill={skill} />
+            ))}
+            {extraCount > 0 && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium text-slate-400">
+                +{extraCount} more
+              </span>
+            )}
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-y-2 gap-x-4 text-sm text-gray-500 mb-4">
-        {location && <span className="flex items-center"><span className="mr-1">📍</span> {location}</span>}
-        {type && <span className="flex items-center"><span className="mr-1">💼</span> {type}</span>}
-        {salary && <span className="flex items-center"><span className="mr-1">💰</span> {salary}</span>}
-        <span className="flex items-center"><span className="mr-1">📅</span> {formattedDate}</span>
+      {/* Footer actions */}
+      <div className="flex items-center gap-2 px-5 py-3 bg-slate-50 border-t border-slate-100">
+        <button
+          onClick={() => onApply?.(job)}
+          className="
+            flex-1 px-4 py-2 rounded-lg text-sm font-semibold
+            bg-blue-600 text-white
+            hover:bg-blue-700 active:bg-blue-800
+            transition-colors duration-150
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400
+          "
+        >
+          Apply Now
+        </button>
+        <SaveJobButton jobId={_id} initialSaved={isSaved} onToggle={onSaveToggle} />
       </div>
-
-      <div className="mb-4">
-        <CategoryBadge category={category} />
-      </div>
-
-      {requirements.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {requirements.slice(0, 5).map((skill, index) => (
-            <SkillChip key={index} skill={skill} />
-          ))}
-          {requirements.length > 5 && (
-            <span className="inline-flex items-center px-2 py-1 bg-gray-50 text-gray-500 text-xs font-medium rounded-full border border-gray-200">
-              +{requirements.length - 5}
-            </span>
-          )}
-        </div>
-      )}
-    </div>
+    </article>
   );
 }
