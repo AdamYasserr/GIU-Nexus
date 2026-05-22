@@ -33,6 +33,7 @@ import ApplicantsPage from "./pages/ApplicantsPage";
 
 // Admin Pages
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminRecruitersPage from "./pages/AdminRecruitersPage";
 import PendingRecruitersPage from "./pages/PendingRecruitersPage";
 import AdminJobsPage from "./pages/AdminJobsPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
@@ -244,6 +245,19 @@ function App() {
             <RoleRoute allowedRoles={["admin"]}>
               <MainLayout>
                 <AdminDashboard />
+              </MainLayout>
+            </RoleRoute>
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/admin/recruiters"
+        element={
+          <PrivateRoute>
+            <RoleRoute allowedRoles={["admin"]}>
+              <MainLayout>
+                <AdminRecruitersPage />
               </MainLayout>
             </RoleRoute>
           </PrivateRoute>

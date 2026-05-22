@@ -13,8 +13,6 @@ import SkillChip from "../components/jobs/SkillChip";
 import ExtractSkillsSection from "../components/jobs/ExtractSkillsSection";
 
 
-import SkillChip from "../components/jobs/SkillChip";
-import ExtractSkillsSection from "../components/jobs/ExtractSkillsSection";
 /* ─── Sidebar ─────────────────────────────────────────────────────────── */
 const NAV = [
   {

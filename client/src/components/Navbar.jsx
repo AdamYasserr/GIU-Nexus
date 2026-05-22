@@ -32,7 +32,10 @@ const Navbar = () => {
           <Link to="/recruiter/dashboard" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Dashboard</Link>
         )}
         {user?.role === 'admin' && (
-          <Link to="/admin/dashboard" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Admin</Link>
+          <>
+            <Link to="/admin/dashboard" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Admin Dashboard</Link>
+            <Link to="/admin/recruiters" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Recruiters</Link>
+          </>
         )}
       </div>
 
