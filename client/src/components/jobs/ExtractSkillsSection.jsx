@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { extractSkills } from "../../services/profileservice";
+import { extractSkills } from "../../services/profileService";
 
 export default function ExtractSkillsSection({ refreshProfile, outlineOnly = false }) {
   const [loading, setLoading] = useState(false);
