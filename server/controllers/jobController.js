@@ -53,8 +53,6 @@ const classifyJobCategory = async (description, retries = 3) => {
 
       const result = response.data;
 
-      console.log('HF RESULT:', result);
-
       // New response format
       if (
         Array.isArray(result) &&
@@ -85,8 +83,6 @@ const classifyJobCategory = async (description, retries = 3) => {
       );
 
       if (attempt < retries) {
-
-        console.log('Retrying in 5s...');
 
         await new Promise((r) =>
           setTimeout(r, 5000)
@@ -293,11 +289,11 @@ exports.createJob = async (req, res) => {
       );
     }
 
-    if (req.user.status !== 'approved') {
+    if (['rejected', 'suspended'].includes(req.user.status)) {
       return sendError(
         res,
         403,
-        'Recruiter account pending approval'
+        'Recruiter account is not allowed to post jobs'
       );
     }
 
@@ -306,10 +302,13 @@ exports.createJob = async (req, res) => {
       company,
       description,
       requirements,
+      requiredSkills,
       location,
       type,
+      employmentType,
       salary,
       totalSlots,
+      category: requestedCategory,
       status,
     } = req.body;
 
@@ -327,23 +326,25 @@ exports.createJob = async (req, res) => {
       );
     }
 
-    let category = 'Other';
+    let category = requestedCategory || 'Other';
 
-    try {
+    if (!requestedCategory) {
+      try {
 
-      category =
-        await classifyJobCategory(
-          description
+        category =
+          await classifyJobCategory(
+            description
+          );
+
+      } catch (err) {
+
+        console.error(
+          'Job classification failed:',
+          err.message
         );
 
-    } catch (err) {
-
-      console.error(
-        'Job classification failed:',
-        err.message
-      );
-
-      category = 'Other';
+        category = 'Other';
+      }
     }
 
     const job = await JobPost.create({
@@ -351,9 +352,9 @@ exports.createJob = async (req, res) => {
       company,
       description,
       requirements:
-        requirements || [],
+        requirements || requiredSkills || [],
       location,
-      type,
+      type: type || employmentType,
       salary,
       totalSlots,
       category,

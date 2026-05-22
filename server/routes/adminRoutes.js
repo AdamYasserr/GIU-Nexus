@@ -3,9 +3,12 @@ const router = express.Router();
 
 const {
   getDashboardStats,
+  getAdminUsers,
+  getAdminJobs,
   getRecruiters,
   updateRecruiterStatus,
   deleteAdminUser,
+  deleteAdminJob,
 } = require("../controllers/adminController");
 const { protect, authorize } = require("../middleware/auth");
 
@@ -21,6 +24,16 @@ router.get(
   getRecruiters
 );
 
+router.get(
+  "/users",
+  getAdminUsers
+);
+
+router.get(
+  "/jobs",
+  getAdminJobs
+);
+
 router.patch(
   "/recruiters/:id/status",
   updateRecruiterStatus
@@ -29,6 +42,11 @@ router.patch(
 router.delete(
   "/users/:id",
   deleteAdminUser
+);
+
+router.delete(
+  "/jobs/:id",
+  deleteAdminJob
 );
 
 module.exports = router;

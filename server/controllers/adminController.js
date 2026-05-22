@@ -78,6 +78,60 @@ exports.getRecruiters = async (req, res) => {
   }
 };
 
+exports.getAdminUsers = async (req, res) => {
+  try {
+    const users = await User.find()
+      .select("-password")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      total: users.length,
+      users,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load users",
+      error: process.env.NODE_ENV === "production" ? undefined : error.message,
+    });
+  }
+};
+
+exports.getAdminJobs = async (req, res) => {
+  try {
+    const jobs = await JobPost.find()
+      .populate("createdBy", "name email")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const applicantCounts = await Application.aggregate([
+      { $group: { _id: "$job", count: { $sum: 1 } } },
+    ]);
+
+    const countMap = applicantCounts.reduce((acc, item) => {
+      acc[item._id.toString()] = item.count;
+      return acc;
+    }, {});
+
+    return res.status(200).json({
+      success: true,
+      total: jobs.length,
+      jobs: jobs.map((job) => ({
+        ...job,
+        applicantsCount: countMap[job._id.toString()] || 0,
+      })),
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load jobs",
+      error: process.env.NODE_ENV === "production" ? undefined : error.message,
+    });
+  }
+};
+
 exports.updateRecruiterStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -160,6 +214,44 @@ exports.deleteAdminUser = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to delete user",
+      error: process.env.NODE_ENV === "production" ? undefined : error.message,
+    });
+  }
+};
+
+exports.deleteAdminJob = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid job id",
+      });
+    }
+
+    const job = await JobPost.findById(id);
+
+    if (!job) {
+      return res.status(404).json({
+        success: false,
+        message: "Job not found",
+      });
+    }
+
+    await Promise.all([
+      Application.deleteMany({ job: id }),
+      job.deleteOne(),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "Job deleted",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete job",
       error: process.env.NODE_ENV === "production" ? undefined : error.message,
     });
   }

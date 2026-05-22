@@ -131,6 +131,25 @@ exports.getApplicantsForJob = async (
   try {
     const { jobId } = req.params;
 
+    const job = await JobPost.findById(jobId);
+
+    if (!job) {
+      return res.status(404).json({
+        success: false,
+        message: "Job not found",
+      });
+    }
+
+    if (
+      req.user.role === "recruiter" &&
+      job.createdBy.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not authorized to view applicants for this job",
+      });
+    }
+
     const applications =
       await Application.find({
         job: jobId,
@@ -139,10 +158,7 @@ exports.getApplicantsForJob = async (
           "user",
           "name email skills"
         )
-        .populate(
-          "job",
-          "title company"
-        )
+        .populate("job", "title company location category status")
         .sort({ appliedAt: -1 });
 
     res.status(200).json({
@@ -182,13 +198,23 @@ exports.updateApplicationStatus =
       }
 
       const application =
-        await Application.findById(id);
+        await Application.findById(id).populate("job", "createdBy");
 
       if (!application) {
         return res.status(404).json({
           success: false,
           message:
             "Application not found",
+        });
+      }
+
+      if (
+        req.user.role === "recruiter" &&
+        application.job?.createdBy?.toString() !== req.user._id.toString()
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "You are not authorized to update this application",
         });
       }
 

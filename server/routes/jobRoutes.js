@@ -11,6 +11,10 @@ const {
   getSavedJobs,
   getMyJobs,
 } = require('../controllers/jobController');
+const {
+  getRecruiterJobApplicants,
+  deleteRecruiterJob,
+} = require('../controllers/recruiterController');
 
 // ── Auth middleware ─────────────────────────────────────────────
 const { protect, authorize } = require('../middleware/auth');
@@ -49,6 +53,14 @@ router.get(
   getMyJobs
 );
 
+// ── Recruiter applicants for a job ──────────────────────────────
+router.get(
+  '/:id/applicants',
+  protect,
+  authorize('recruiter'),
+  getRecruiterJobApplicants
+);
+
 // ── Public Single Job ───────────────────────────────────────────
 router.get('/:id', getJobById);
 
@@ -65,6 +77,13 @@ router.put(
   protect,
   authorize('recruiter'),
   updateJob
+);
+
+router.delete(
+  '/:id',
+  protect,
+  authorize('recruiter'),
+  deleteRecruiterJob
 );
 
 module.exports = router;
