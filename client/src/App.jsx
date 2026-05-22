@@ -237,19 +237,6 @@ function App() {
       />
 
       <Route
-        path="/recruiter/create-job"
-        element={
-          <PrivateRoute>
-            <RoleRoute allowedRoles={["recruiter"]}>
-              <MainLayout>
-                <CreateJobPage />
-              </MainLayout>
-            </RoleRoute>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
         path="/recruiter/edit-job/:id"
         element={
           <PrivateRoute>
