@@ -12,6 +12,8 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 
 import ProfilePage from "./pages/ProfilePage";
+import EditProfilePage from "./pages/EditProfilePage";
+import ChangePasswordPage from "./pages/ChangePasswordPage";
 
 import JobListPage from "./pages/JobListPage";
 import JobDetailPage from "./pages/JobDetailPage";
@@ -83,7 +85,7 @@ function App() {
         }
       />
 
-      {/* STUDENT ROUTES */}
+      {/* PROFILE ROUTES */}
       <Route
         path="/profile"
         element={
@@ -95,6 +97,29 @@ function App() {
         }
       />
 
+      <Route
+        path="/profile/edit"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <EditProfilePage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/profile/change-password"
+        element={
+          <PrivateRoute>
+            <MainLayout>
+              <ChangePasswordPage />
+            </MainLayout>
+          </PrivateRoute>
+        }
+      />
+
+      {/* STUDENT ROUTES */}
       <Route
         path="/recommended-jobs"
         element={
