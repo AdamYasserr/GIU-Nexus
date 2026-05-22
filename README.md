@@ -2,41 +2,126 @@
 
 ## Overview
 
-GIU Nexus is a full-stack, AI-powered career platform designed to bridge the gap between university students and recruiters. The system enables students to discover relevant internship and job opportunities while allowing recruiters to efficiently identify and manage qualified candidates.
+GIU Nexus is a full-stack, AI-powered career and talent platform designed to bridge the gap between university students and recruiters. The platform enables students to discover personalized internship and job opportunities while allowing recruiters and administrators to efficiently manage hiring workflows, applications, and talent pipelines.
 
-The platform extends beyond a traditional job board by integrating intelligent features such as automatic job classification, skill extraction, and personalized recommendations. The backend is designed with scalability, modularity, and security in mind, following a structured architecture suitable for real-world deployment.
+The system extends beyond a traditional job board by integrating intelligent AI-driven features such as:
+- automatic skill extraction
+- job classification
+- recommendation matching
+- recruiter moderation
+- application analytics
+
+The platform follows a scalable MERN-stack architecture with modular backend services, secure authentication, role-based authorization, and responsive frontend interfaces suitable for real-world deployment.
 
 ---
 
-## Key Features
+# Features
 
-### User Management
+## Authentication & Authorization
 
-* User registration and authentication (JWT-based)
-* Role-based access (student, recruiter, admin)
-* Profile management and skill tracking
+- JWT-based authentication
+- Secure login & registration
+- Role-based access control:
+  - Student
+  - Recruiter
+  - Admin
+- Protected routes using middleware
+- Persistent authentication sessions
+
+---
+
+## Student Features
+
+### Profile Management
+- Edit profile
+- Upload profile picture
+- Add bio
+- Skill extraction integration
+- Skill tracking
+
+### Job Discovery
+- Browse jobs
+- Search and filter jobs
+- View detailed job pages
+- Save/unsave jobs
+- Recommended jobs system
+
+### Applications
+- Apply to jobs
+- Track application status
+- View application history
+- Status updates:
+  - Pending
+  - Shortlisted
+  - Accepted
+  - Rejected
+
+---
+
+## Recruiter Features
+
+### Recruiter Dashboard
+- Recruiter analytics
+- Applicant overview
+- Job statistics
+- Recruiter-only navigation
 
 ### Job Management
+- Create jobs
+- Edit jobs
+- Delete jobs
+- Manage job postings
+- Filter recruiter jobs
 
-* Create, update, and manage job postings
-* Categorization and filtering of jobs
-* Recruiter-specific job management
-
-### Applications System
-
-* Students can apply to jobs
-* Recruiters can review and manage applications
-* Application status tracking (pending, shortlisted, rejected)
-
-### AI-Powered Features
-
-* Automatic job classification
-* Skill extraction from user input
-* Personalized job recommendations
+### Applicant Management
+- View applicants per job
+- Review applications
+- Accept/reject candidates
+- Shortlist candidates
+- Application status management
 
 ---
 
-## Team Members
+## Admin Features
+
+### Admin Dashboard
+- Platform analytics
+- User statistics
+- Recruiter statistics
+- Job statistics
+- Application statistics
+
+### Recruiter Moderation
+- Approve recruiters
+- Reject recruiters
+- Suspend recruiters
+- Reactivate recruiters
+
+### Platform Management
+- Manage users
+- Manage jobs
+- Delete inappropriate jobs/users
+- View platform activity
+
+---
+
+## AI-Powered Features
+
+### Skill Extraction
+- Extract skills from user input
+- Automatically populate student profiles
+
+### Job Classification
+- AI-generated job categories
+
+### Recommendation Engine
+- Personalized recommended jobs
+- Match percentage scoring
+- Skills-based matching
+
+---
+
+# Team Members
 
 | Name              | ID       | Tutorial |
 | ----------------- | -------- | -------- |
@@ -53,11 +138,41 @@ The platform extends beyond a traditional job board by integrating intelligent f
 
 ---
 
-## Backend Architecture
+# Tech Stack
 
-The backend follows a modular and scalable structure, separating concerns into models, controllers, routes, middleware, and services.
+## Frontend
+- React.js
+- Vite
+- Tailwind CSS
+- React Router
+- Axios
 
-```id="q2kx7c"
+## Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+
+## Authentication & Security
+- JWT Authentication
+- Protected Routes
+- Role-Based Middleware
+- Secure Password Hashing
+
+## AI & External Services
+- HuggingFace Inference API
+- Email Services (SMTP)
+
+## Development Tools
+- Git & GitHub
+- Postman
+- VS Code
+
+---
+
+# Backend Architecture
+
+```text
 server/
 ├── config/
 │   └── db.js
@@ -69,17 +184,19 @@ server/
 │
 ├── controllers/
 │   ├── authController.js
-│   ├── userController.js
+│   ├── profileController.js
 │   ├── jobController.js
 │   ├── applicationController.js
-│   └── profileController.js
+│   ├── adminController.js
+│   └── recruiterController.js
 │
 ├── routes/
 │   ├── authRoutes.js
-│   ├── userRoutes.js
+│   ├── profileRoutes.js
 │   ├── jobRoutes.js
 │   ├── applicationRoutes.js
-│   └── profileRoutes.js
+│   ├── adminRoutes.js
+│   └── recruiterRoutes.js
 │
 ├── middleware/
 │   ├── auth.js
@@ -97,108 +214,295 @@ server/
 
 ---
 
-## Database Design
+# Frontend Architecture
 
-### User Schema
-
-* name, email, password
-* profilePicture (optional)
-* bio
-* skills (array)
-* role (student, recruiter, admin)
-* status (pending, approved, rejected)
-* timestamps
-
----
-
-### JobPost Schema
-
-* title, company, description
-* requirements (array)
-* location
-* type (full-time, part-time, internship)
-* salary (optional)
-* category (AI-generated)
-* totalSlots
-* status (open, closed)
-* createdBy (User reference)
-* timestamps
-
----
-
-### Application Schema
-
-* user (User reference)
-* job (JobPost reference)
-* coverLetter (optional)
-* status (pending, shortlisted, rejected)
-* appliedAt
-
----
-
-## Relationships
-
-* A User can apply to multiple jobs
-* A JobPost is created by a recruiter
-* An Application links a user to a job
-
----
-
-## Authentication & Security
-
-The system uses JWT (JSON Web Tokens) for authentication.
-
-### Endpoints
-
-* POST /api/auth/register
-* POST /api/auth/login
-
-### Protected Routes
-
-Routes are secured using middleware:
-
-```id="t9a1wc"
-protect
+```text
+client/
+├── src/
+│   ├── api/
+│   ├── components/
+│   │   ├── admin/
+│   │   ├── recruiter/
+│   │   ├── jobs/
+│   │   └── common/
+│   │
+│   ├── layouts/
+│   ├── pages/
+│   ├── services/
+│   ├── context/
+│   ├── hooks/
+│   └── utils/
+│
+├── public/
+├── vite.config.js
+└── package.json
 ```
 
-Clients must include:
+---
 
-```id="9v1u6p"
+# Database Design
+
+## User Schema
+
+### Fields
+- name
+- email
+- password
+- profilePicture
+- bio
+- skills[]
+- role
+  - student
+  - recruiter
+  - admin
+- status
+  - pending
+  - approved
+  - rejected
+  - suspended
+- timestamps
+
+---
+
+## JobPost Schema
+
+### Fields
+- title
+- company
+- description
+- location
+- employmentType
+- salary
+- category
+- requiredSkills[]
+- experienceLevel
+- applicationDeadline
+- status
+- createdBy
+- timestamps
+
+---
+
+## Application Schema
+
+### Fields
+- user
+- job
+- coverLetter
+- status
+  - pending
+  - shortlisted
+  - accepted
+  - rejected
+- appliedAt
+
+---
+
+# Relationships
+
+- A recruiter can create multiple jobs
+- A student can apply to multiple jobs
+- A job can have multiple applications
+- Applications link users to jobs
+- Admins moderate recruiters and platform activity
+
+---
+
+# Authentication & Security
+
+The system uses JWT authentication.
+
+## Auth Endpoints
+
+```http
+POST /api/auth/register
+POST /api/auth/login
+```
+
+---
+
+## Protected Middleware
+
+```javascript
+protect
+authorize(...)
+```
+
+---
+
+## Authorization Header
+
+```http
 Authorization: Bearer <token>
 ```
 
 ---
 
-## Tech Stack
+# API Modules
 
-* Node.js
-* Express.js
-* MongoDB
-* Mongoose
-* JWT (Authentication)
-* Git & GitHub
+## Auth APIs
+- Register
+- Login
+- JWT verification
+
+## Profile APIs
+- Get profile
+- Edit profile
+- Extract skills
+
+## Job APIs
+- Create jobs
+- Edit jobs
+- Delete jobs
+- Browse jobs
+- Recommendations
+
+## Applications APIs
+- Apply to jobs
+- Get applicants
+- Update application statuses
+
+## Admin APIs
+- Dashboard analytics
+- Recruiter moderation
+- User management
+- Job management
 
 ---
 
-## Development Workflow
+# Environment Variables
 
-* Each team member works on a dedicated feature or module
-* Changes are pushed via feature branches
-* Pull Requests are reviewed before merging
-* The main branch remains stable and production-ready
+Create:
+
+```text
+server/.env
+```
+
+Example:
+
+```env
+PORT=5050
+
+MONGO_URI=your_mongodb_connection_string
+
+JWT_SECRET=your_jwt_secret
+JWT_EXPIRE=7d
+
+HF_API_TOKEN=your_huggingface_token
+HF_INFERENCE_TOKEN=your_huggingface_inference_token
+
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASS=your_email_app_password
+
+CLIENT_URL=http://localhost:5175
+```
 
 ---
 
-## Project Status
+# Installation & Setup
 
-The backend currently includes:
+## Clone Repository
 
-* Complete database schema design
-* Fully functional authentication system
-* Secure route protection middleware
-* Structured backend architecture ready for feature expansion
-* Fully functional backend system
+```bash
+git clone <repository-url>
+```
 
 ---
 
-GIU Nexus is designed as a scalable foundation for a full AI-powered career platform, with ongoing development focused on enhancing intelligence, usability, and real-world applicability.
+## Install Backend Dependencies
+
+```bash
+cd server
+npm install
+```
+
+---
+
+## Install Frontend Dependencies
+
+```bash
+cd client
+npm install
+```
+
+---
+
+## Start Backend
+
+```bash
+cd server
+npm run dev
+```
+
+---
+
+## Start Frontend
+
+```bash
+cd client
+npm run dev
+```
+
+---
+
+# Development Workflow
+
+- Each team member works on dedicated feature branches
+- Features are merged into integration branches
+- Pull requests are reviewed before merging
+- Main branch remains stable and production-ready
+
+---
+
+# Current Project Status
+
+## Completed Systems
+
+### Core Platform
+- Authentication system
+- Role-based authorization
+- Student workflows
+- Recruiter workflows
+- Admin system
+
+### AI Features
+- Skill extraction
+- Job classification
+- Recommendations system
+
+### Recruiter Features
+- Recruiter dashboard
+- Job CRUD management
+- Applicant management
+
+### Admin Features
+- Recruiter moderation
+- Platform analytics
+- User/job management
+
+### UI/UX
+- Responsive layouts
+- Loading states
+- Empty states
+- Dashboard systems
+- Analytics cards
+
+---
+
+# Future Improvements
+
+- Real-time notifications
+- Resume parsing
+- Interview scheduling
+- Chat system
+- Advanced AI recommendations
+- Deployment pipeline
+- Analytics reporting
+
+---
+
+# Project Vision
+
+GIU Nexus is designed as a scalable AI-powered recruitment ecosystem that streamlines communication between students, recruiters, and administrators while leveraging intelligent recommendation and skill analysis systems to improve hiring efficiency and talent discovery.
