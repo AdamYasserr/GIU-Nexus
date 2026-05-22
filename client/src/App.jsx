@@ -27,6 +27,8 @@ import MyApplicationsPage from "./pages/MyApplicationsPage";
 
 // Recruiter Pages
 import RecruiterDashboard from "./pages/RecruiterDashboard";
+import RecruiterJobsPage from "./pages/RecruiterJobsPage";
+import RecruiterApplicantsPage from "./pages/RecruiterApplicantsPage";
 import CreateJobPage from "./pages/CreateJobPage";
 import EditJobPage from "./pages/EditJobPage";
 import ApplicantsPage from "./pages/ApplicantsPage";
@@ -189,6 +191,45 @@ function App() {
             <RoleRoute allowedRoles={["recruiter"]}>
               <MainLayout>
                 <RecruiterDashboard />
+              </MainLayout>
+            </RoleRoute>
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/recruiter/jobs"
+        element={
+          <PrivateRoute>
+            <RoleRoute allowedRoles={["recruiter"]}>
+              <MainLayout>
+                <RecruiterJobsPage />
+              </MainLayout>
+            </RoleRoute>
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/recruiter/jobs/:id/applicants"
+        element={
+          <PrivateRoute>
+            <RoleRoute allowedRoles={["recruiter"]}>
+              <MainLayout>
+                <RecruiterApplicantsPage />
+              </MainLayout>
+            </RoleRoute>
+          </PrivateRoute>
+        }
+      />
+
+      <Route
+        path="/recruiter/jobs/create"
+        element={
+          <PrivateRoute>
+            <RoleRoute allowedRoles={["recruiter"]}>
+              <MainLayout>
+                <CreateJobPage />
               </MainLayout>
             </RoleRoute>
           </PrivateRoute>

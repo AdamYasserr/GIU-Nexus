@@ -29,7 +29,12 @@ const Navbar = () => {
           <Link to="/recommended-jobs" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Recommended</Link>
         )}
         {user?.role === 'recruiter' && (
-          <Link to="/recruiter/dashboard" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Dashboard</Link>
+          <>
+            <Link to="/recruiter/dashboard" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Recruiter Dashboard</Link>
+            <Link to="/recruiter/jobs" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>My Jobs</Link>
+            <Link to="/recruiter/jobs" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Applicants</Link>
+            <Link to="/recruiter/jobs/create" className={`hover:text-primary transition-colors ${isDarkMode ? 'text-gray-300' : 'text-textSecondary'}`}>Create Job</Link>
+          </>
         )}
         {user?.role === 'admin' && (
           <>
