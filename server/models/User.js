@@ -21,7 +21,7 @@ const userSchema = new mongoose.Schema(
     resetPasswordToken: String,
     resetPasswordExpire: Date,
     role:   { type: String, enum: ["student", "recruiter", "admin"], default: "student" },
-    status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+    status: { type: String, enum: ["pending", "approved", "rejected", "suspended"], default: "pending" },
     bio:            { type: String, default: "" },
     skills:         { type: [String], default: [] },
     profilePicture: { type: String, default: "" },

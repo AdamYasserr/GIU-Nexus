@@ -32,6 +32,7 @@ const applicationRoutes = require("./routes/applicationRoutes");
 const profileRoutes     = require("./routes/profileRoutes");
 const jobRoutes         = require("./routes/jobRoutes");
 const statsRoutes       = require("./routes/statsRoutes");
+const adminRoutes       = require("./routes/adminRoutes");
 
 app.use("/api/auth",             authRoutes);
 app.use("/api/users",            userRoutes);
@@ -40,6 +41,7 @@ app.use("/api/applications",     applicationRoutes);
 app.use("/api/profile",          profileRoutes);
 app.use("/api/jobs",             jobRoutes);
 app.use("/api/stats",            statsRoutes);
+app.use("/api/admin",            adminRoutes);
 
 app.get("/", (req, res) => res.send("API is running..."));
 
