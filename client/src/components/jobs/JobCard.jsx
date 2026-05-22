@@ -1,98 +1,84 @@
-import CategoryBadge from "./CategoryBadge";
-import SkillChip from "./SkillChip";
-import MatchScore from "./MatchScore";
-import SaveJobButton from "./SaveJobButton";
+import { Link } from "react-router-dom";
+import { MapPin, Clock, Briefcase, BookmarkPlus } from "lucide-react";
 
-const MAX_SKILLS_SHOWN = 5;
+const CATEGORY_STYLES = {
+  Frontend: "bg-[#DCFCE7] text-[#166534]",
+  Backend: "bg-[#DBEAFE] text-[#1D4ED8]",
+  "AI/ML": "bg-[#F3E8FF] text-[#7E22CE]",
+  DevOps: "bg-[#CCFBF1] text-[#0F766E]",
+  "Data Engineering": "bg-[#FED7AA] text-[#C2410C]",
+  Other: "bg-[#F1F5F9] text-[#475569]",
+};
 
-export default function JobCard({ job, onApply, onSaveToggle }) {
-  const {
-    _id,
-    title,
-    company,
-    location,
-    category,
-    matchScore,
-    description,
-    requiredSkills = [],
-    isSaved = false,
-  } = job;
+const TYPE_LABELS = {
+  "full-time": "Full Time",
+  "part-time": "Part Time",
+  internship: "Internship",
+};
 
-  const visibleSkills = requiredSkills.slice(0, MAX_SKILLS_SHOWN);
-  const extraCount = requiredSkills.length - MAX_SKILLS_SHOWN;
+export default function JobCard({ job }) {
+  const categoryStyle =
+    CATEGORY_STYLES[job.category] || CATEGORY_STYLES["Other"];
 
   return (
-    <article
-      className="
-        group relative flex flex-col bg-white rounded-2xl
-        border border-slate-200
-        shadow-[0_2px_8px_rgba(0,0,0,0.05)]
-        hover:shadow-[0_8px_24px_rgba(37,99,235,0.10)]
-        hover:border-blue-200
-        transition-all duration-200
-        overflow-hidden
-      "
+    <Link
+      to={`/jobs/${job._id}`}
+      className="block bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-[0_2px_8px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-200 group"
     >
-      {/* Top accent strip — visible on hover */}
-      <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-blue-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
-
-      <div className="flex flex-col gap-4 p-5 flex-1">
-        {/* Header row */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <h3 className="text-base font-semibold text-slate-900 leading-snug truncate">{title}</h3>
-            <p className="text-sm text-slate-500 mt-0.5">
-              {company}
-              {location && (
-                <>
-                  <span className="mx-1.5 text-slate-300">·</span>
-                  {location}
-                </>
-              )}
-            </p>
-          </div>
-          <CategoryBadge category={category} />
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <div className="flex-1 min-w-0">
+          <h3 className="text-[#0F172A] font-semibold text-lg leading-snug group-hover:text-[#2563EB] transition-colors truncate">
+            {job.title}
+          </h3>
+          <p className="text-[#475569] text-sm mt-0.5 truncate">{job.company}</p>
         </div>
 
-        {/* Match score */}
-        {typeof matchScore === "number" && <MatchScore score={matchScore} />}
-
-        {/* Description */}
-        {description && (
-          <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">{description}</p>
-        )}
-
-        {/* Skills */}
-        {visibleSkills.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {visibleSkills.map((skill) => (
-              <SkillChip key={skill} skill={skill} />
-            ))}
-            {extraCount > 0 && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium text-slate-400">
-                +{extraCount} more
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Footer actions */}
-      <div className="flex items-center gap-2 px-5 py-3 bg-slate-50 border-t border-slate-100">
-        <button
-          onClick={() => onApply?.(job)}
-          className="
-            flex-1 px-4 py-2 rounded-lg text-sm font-semibold
-            bg-blue-600 text-white
-            hover:bg-blue-700 active:bg-blue-800
-            transition-colors duration-150
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400
-          "
+        {/* Category Badge */}
+        <span
+          className={`shrink-0 text-xs font-semibold px-3 py-1 rounded-full ${categoryStyle}`}
         >
-          Apply Now
-        </button>
-        <SaveJobButton jobId={_id} initialSaved={isSaved} onToggle={onSaveToggle} />
+          {job.category || "Other"}
+        </span>
       </div>
-    </article>
+
+      {/* Meta */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#475569]">
+        <span className="flex items-center gap-1.5">
+          <MapPin size={14} className="text-[#94A3B8]" />
+          {job.location}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Clock size={14} className="text-[#94A3B8]" />
+          {TYPE_LABELS[job.type] || job.type}
+        </span>
+        {job.salary && (
+          <span className="flex items-center gap-1.5">
+            <Briefcase size={14} className="text-[#94A3B8]" />
+            {job.salary.toLocaleString()} EGP/mo
+          </span>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#E2E8F0]">
+        <span
+          className={`text-xs font-medium px-2.5 py-1 rounded-full ${
+            job.status === "open"
+              ? "bg-[#DCFCE7] text-[#166534]"
+              : "bg-[#F1F5F9] text-[#475569]"
+          }`}
+        >
+          {job.status === "open" ? "Open" : "Closed"}
+        </span>
+        <span className="text-xs text-[#94A3B8]">
+          {new Date(job.createdAt).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })}
+        </span>
+      </div>
+    </Link>
   );
 }
