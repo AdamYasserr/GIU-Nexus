@@ -1,0 +1,49 @@
+import { useLocation } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import AdminUsersTable from "../components/admin/AdminUsersTable";
+import DeleteConfirmationModal from "../components/admin/DeleteConfirmationModal";
+import Toast from "../components/common/Toast";
+import { deleteAdminUser, getAdminUsers } from "../services/adminService";
+
+const UsersSkeleton = () => (
+  <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-sm">
+    {Array.from({ length: 6 }).map((_, index) => (
+      <div key={index} className="grid animate-pulse gap-4 border-b border-[#E2E8F0] p-6 md:grid-cols-6">
+        <div className="h-4 rounded bg-slate-200" />
+        <div className="h-4 rounded bg-slate-200 md:col-span-2" />
+        <div className="h-6 rounded-full bg-slate-200" />
+        <div className="h-6 rounded-full bg-slate-200" />
+        <div className="h-4 rounded bg-slate-200" />
+      </div>
+    ))}
+  </div>
+);
+
+const AdminUsersPage = () => {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [role, setRole] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deletingId, setDeletingId] = useState("");
+  const [toast, setToast] = useState(null);
+
+
+
+
+  const loadUsers = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await getAdminUsers();
+      setUsers(Array.isArray(data.users) ? data.users : []);
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to load users.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+

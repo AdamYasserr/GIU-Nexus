@@ -4,16 +4,8 @@ const extractJobs = (data) => data.jobs ?? data.data ?? data ?? [];
 const extractApplications = (data) => data.applications ?? data.data ?? data ?? [];
 
 export const getRecruiterJobs = async () => {
-  try {
-    const res = await api.get("/recruiter/jobs");
-    return extractJobs(res.data);
-  } catch (error) {
-    if (error.response?.status === 404) {
-      const fallback = await api.get("/jobs/my");
-      return extractJobs(fallback.data);
-    }
-    throw error;
-  }
+  const res = await api.get("/recruiter/jobs");
+  return extractJobs(res.data);
 };
 
 export const deleteRecruiterJob = async (jobId) => {
@@ -22,16 +14,8 @@ export const deleteRecruiterJob = async (jobId) => {
 };
 
 export const getRecruiterJobApplicants = async (jobId) => {
-  try {
-    const res = await api.get(`/jobs/${jobId}/applicants`);
-    return extractApplications(res.data);
-  } catch (error) {
-    if (error.response?.status === 404) {
-      const fallback = await api.get(`/applications/job/${jobId}`);
-      return extractApplications(fallback.data);
-    }
-    throw error;
-  }
+  const res = await api.get(`/jobs/${jobId}/applicants`);
+  return extractApplications(res.data);
 };
 
 export const updateRecruiterApplicationStatus = async (applicationId, status) => {
@@ -60,6 +44,7 @@ export const getRecruiterDashboardStats = async () => {
       pendingApplications: allApplications.filter((application) => (application.status ?? "pending") === "pending").length,
       shortlistedCandidates: allApplications.filter((application) => application.status === "shortlisted").length,
       acceptedCandidates: allApplications.filter((application) => application.status === "accepted").length,
+      rejectedCandidates: allApplications.filter((application) => application.status === "rejected").length,
     },
   };
 };

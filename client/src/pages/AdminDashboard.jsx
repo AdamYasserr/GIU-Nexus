@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AnalyticsCard from "../components/admin/AnalyticsCard";
 import { getAdminDashboard } from "../services/adminService";
 
@@ -51,6 +52,7 @@ const AdminDashboardSkeleton = () => (
 );
 
 const AdminDashboard = () => {
+  const navigate = useNavigate();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -71,6 +73,7 @@ const AdminDashboard = () => {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadDashboard();
   }, [loadDashboard]);
 
@@ -81,36 +84,42 @@ const AdminDashboard = () => {
         value: dashboard?.totalUsers,
         icon: <UsersIcon />,
         accentColor: "bg-blue-50 text-[#2563EB]",
+        to: "/admin/users",
       },
       {
         title: "Total Recruiters",
         value: dashboard?.totalRecruiters,
         icon: <BriefcaseIcon />,
         accentColor: "bg-emerald-50 text-emerald-600",
+        to: "/admin/recruiters",
       },
       {
         title: "Total Students",
         value: dashboard?.totalStudents,
         icon: <GraduationIcon />,
         accentColor: "bg-violet-50 text-violet-600",
+        to: "/admin/users?role=student",
       },
       {
         title: "Total Jobs",
         value: dashboard?.totalJobs,
         icon: <BriefcaseIcon />,
         accentColor: "bg-amber-50 text-amber-600",
+        to: "/admin/jobs",
       },
       {
         title: "Total Applications",
         value: dashboard?.totalApplications,
         icon: <FileIcon />,
         accentColor: "bg-cyan-50 text-cyan-600",
+        to: "/admin/jobs",
       },
       {
         title: "Pending Recruiters",
         value: dashboard?.pendingRecruiters,
         icon: <ClockIcon />,
         accentColor: "bg-rose-50 text-rose-600",
+        to: "/admin/recruiters",
       },
     ],
     [dashboard]
@@ -168,6 +177,7 @@ const AdminDashboard = () => {
                 value={card.value}
                 icon={card.icon}
                 accentColor={card.accentColor}
+                onClick={() => navigate(card.to)}
               />
             ))}
           </div>

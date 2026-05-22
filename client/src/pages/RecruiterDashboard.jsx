@@ -75,6 +75,7 @@ const RecruiterDashboard = () => {
       { title: "Pending", value: stats.pendingApplications, icon: <ClockIcon />, accentColor: "bg-yellow-50 text-yellow-700" },
       { title: "Shortlisted", value: stats.shortlistedCandidates, icon: <UsersIcon />, accentColor: "bg-indigo-50 text-indigo-600" },
       { title: "Accepted", value: stats.acceptedCandidates, icon: <CheckIcon />, accentColor: "bg-green-50 text-green-600" },
+      { title: "Rejected", value: stats.rejectedCandidates, icon: <UsersIcon />, accentColor: "bg-red-50 text-red-600" },
     ];
   }, [dashboard]);
 
@@ -114,7 +115,7 @@ const RecruiterDashboard = () => {
 
         {!loading && !error && (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-5">
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-6">
               {cards.map((card) => (
                 <RecruiterAnalyticsCard key={card.title} {...card} />
               ))}

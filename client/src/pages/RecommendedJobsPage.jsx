@@ -108,8 +108,6 @@ export default function RecommendedJobsPage() {
       try {
         const { data } = await api.get("/jobs/recommended");
 
-        console.log("Recommended Jobs API:", data);
-
         const jobsData = Array.isArray(data)
           ? data
           : data.jobs ?? [];
