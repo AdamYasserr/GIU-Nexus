@@ -31,7 +31,7 @@ const NAV = [
   },
   {
     label: "Applications",
-    path: "/profile/applications",
+    path: "/my-applications",
     icon: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm0-6h4v1.5H8V10z",
   },
   {

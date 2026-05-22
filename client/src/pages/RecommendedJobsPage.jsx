@@ -45,7 +45,7 @@ function BriefcaseIcon({ className }) {
 }
 
 // ---------------------------------------------------------------------------
-// Sort options
+// Sort Options
 // ---------------------------------------------------------------------------
 const SORT_OPTIONS = [
   { value: "match", label: "Best Match" },
@@ -55,11 +55,18 @@ const SORT_OPTIONS = [
 
 function sortJobs(jobs, key) {
   return [...jobs].sort((a, b) => {
-    if (key === "match") return (b.matchScore ?? 0) - (a.matchScore ?? 0);
-    if (key === "title")
+    if (key === "match") {
+      return (b.matchScore ?? 0) - (a.matchScore ?? 0);
+    }
+
+    if (key === "title") {
       return (a.title ?? "").localeCompare(b.title ?? "");
-    if (key === "company")
+    }
+
+    if (key === "company") {
       return (a.company ?? "").localeCompare(b.company ?? "");
+    }
+
     return 0;
   });
 }
@@ -77,7 +84,9 @@ export default function RecommendedJobsPage() {
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [retryCount, setRetryCount] = useState(0);
 
+  // -------------------------------------------------------------------------
   // Auth Guard
+  // -------------------------------------------------------------------------
   useEffect(() => {
     const token = localStorage.getItem("token");
 
@@ -86,7 +95,9 @@ export default function RecommendedJobsPage() {
     }
   }, [navigate]);
 
-  // Fetch recommendations
+  // -------------------------------------------------------------------------
+  // Fetch Recommended Jobs
+  // -------------------------------------------------------------------------
   useEffect(() => {
     let cancelled = false;
 
@@ -97,8 +108,35 @@ export default function RecommendedJobsPage() {
       try {
         const { data } = await api.get("/jobs/recommended");
 
+        console.log("Recommended Jobs API:", data);
+
+        const jobsData = Array.isArray(data)
+          ? data
+          : data.jobs ?? [];
+
+        // Normalize backend score values
+        const normalizedJobs = jobsData.map((job) => {
+          const rawScore =
+            job.matchScore ??
+            job.score ??
+            job.match_percentage ??
+            job.match ??
+            0;
+
+          // Convert decimals like 0.4 → 40
+          const normalizedScore =
+            rawScore <= 1
+              ? Math.round(rawScore * 100)
+              : Math.round(rawScore);
+
+          return {
+            ...job,
+            matchScore: normalizedScore,
+          };
+        });
+
         if (!cancelled) {
-          setJobs(Array.isArray(data) ? data : data.jobs ?? []);
+          setJobs(normalizedJobs);
           setStatus("success");
         }
       } catch (err) {
@@ -121,10 +159,16 @@ export default function RecommendedJobsPage() {
     };
   }, [retryCount]);
 
+  // -------------------------------------------------------------------------
+  // Retry
+  // -------------------------------------------------------------------------
   const handleRetry = () => {
     setRetryCount((c) => c + 1);
   };
 
+  // -------------------------------------------------------------------------
+  // Apply
+  // -------------------------------------------------------------------------
   const handleApply = (job) => {
     if (job.applyUrl) {
       window.open(job.applyUrl, "_blank", "noopener,noreferrer");
@@ -133,10 +177,16 @@ export default function RecommendedJobsPage() {
     }
   };
 
+  // -------------------------------------------------------------------------
+  // Save Toggle
+  // -------------------------------------------------------------------------
   const handleSaveToggle = async (jobId) => {
     await api.post(`/jobs/${jobId}/save`);
   };
 
+  // -------------------------------------------------------------------------
+  // Filters
+  // -------------------------------------------------------------------------
   const categories = [
     "All",
     ...new Set(jobs.map((j) => j.category).filter(Boolean)),
@@ -149,6 +199,9 @@ export default function RecommendedJobsPage() {
 
   const displayJobs = sortJobs(filteredJobs, sortKey);
 
+  // -------------------------------------------------------------------------
+  // Render
+  // -------------------------------------------------------------------------
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       {/* Header */}
@@ -156,6 +209,7 @@ export default function RecommendedJobsPage() {
         <div className="max-w-6xl mx-auto px-6 py-8">
           <div className="flex items-center gap-2 mb-2">
             <SparklesIcon className="w-5 h-5 text-blue-600" />
+
             <span className="text-blue-600 text-sm font-semibold uppercase">
               AI Powered
             </span>
@@ -197,7 +251,10 @@ export default function RecommendedJobsPage() {
                   className="border border-slate-200 rounded-lg px-3 py-2 text-sm"
                 >
                   {SORT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
+                    <option
+                      key={opt.value}
+                      value={opt.value}
+                    >
                       {opt.label}
                     </option>
                   ))}
@@ -232,27 +289,29 @@ export default function RecommendedJobsPage() {
         )}
 
         {/* Empty */}
-        {status === "success" && displayJobs.length === 0 && (
-          <EmptyState
-            icon={BriefcaseIcon}
-            title="No recommendations yet"
-            description="Complete your profile and skills to improve recommendations."
-          />
-        )}
+        {status === "success" &&
+          displayJobs.length === 0 && (
+            <EmptyState
+              icon={BriefcaseIcon}
+              title="No recommendations yet"
+              description="Complete your profile and skills to improve recommendations."
+            />
+          )}
 
         {/* Jobs Grid */}
-        {status === "success" && displayJobs.length > 0 && (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {displayJobs.map((job) => (
-              <JobCard
-                key={job._id}
-                job={job}
-                onApply={handleApply}
-                onSaveToggle={handleSaveToggle}
-              />
-            ))}
-          </div>
-        )}
+        {status === "success" &&
+          displayJobs.length > 0 && (
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {displayJobs.map((job) => (
+                <JobCard
+                  key={job._id}
+                  job={job}
+                  onApply={handleApply}
+                  onSaveToggle={handleSaveToggle}
+                />
+              ))}
+            </div>
+          )}
       </main>
     </div>
   );

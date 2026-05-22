@@ -22,7 +22,13 @@ const applicationSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["pending", "shortlisted", "rejected"],
+      enum: [
+        "pending",
+        "reviewed",
+        "shortlisted",
+        "accepted",
+        "rejected",
+      ],
       default: "pending",
       required: true,
     },
@@ -38,12 +44,17 @@ const applicationSchema = new mongoose.Schema(
   }
 );
 
-
-applicationSchema.index({ user: 1, job: 1 }, { unique: true });
+applicationSchema.index(
+  { user: 1, job: 1 },
+  { unique: true }
+);
 
 applicationSchema.index({ user: 1 });
 applicationSchema.index({ job: 1 });
 
-const Application = mongoose.model("Application", applicationSchema);
+const Application = mongoose.model(
+  "Application",
+  applicationSchema
+);
 
 module.exports = Application;

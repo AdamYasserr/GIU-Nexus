@@ -13,16 +13,19 @@ export const getJobById = async (id) => {
 
 // ── Saved Jobs ────────────────────────────────────────────
 export const getSavedJobs = async () => {
+  // Backend: GET /api/jobs/saved → { success, jobs: [...] }
   const res = await api.get("/jobs/saved");
-  return res.data.savedJobs ?? res.data.jobs ?? res.data ?? [];
+  return Array.isArray(res.data.jobs) ? res.data.jobs : [];
 };
 
 export const saveJob = async (jobId) => {
+  // Backend: POST /api/jobs/:id/save → toggles save/unsave
   const res = await api.post(`/jobs/${jobId}/save`);
-  return res.data;
+  return res.data; // { success, saved: boolean, message }
 };
 
 export const unsaveJob = async (jobId) => {
+  // Same toggle endpoint — calling it again unsaves
   const res = await api.post(`/jobs/${jobId}/save`);
   return res.data;
 };
